@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icons/icon-192.png">
+<title>Vision board 2027</title>
+<meta name="claude:search" content="A personal 2027 vision board laid out as a scrolling 2000s-style blog, with posts for last year's achievements, mindset, appearance, intellect and personal goals. Photos flip on tap to reveal goals, stickers can be dragged around, and taps leave sparkles. Pink and chocolate polka-dot look with rhinestone script titles, a Windows XP style media player widget and an about-me sidebar. Also called a manifestation board or moodboard blog.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Archivo+Black&family=Courier+Prime&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#fffafb,#241b1d);--ink:light-dark(#22191b,#f7e7ec);--soft:light-dark(#6d5a5f,#cdb3bb);
+--pink:#f4c6d0;--baby:light-dark(#fbe3eb,#3a2a2e);--choc:#7a5260;--dot:#f6dde2;--line:light-dark(#efd3dc,#4a3639);
+--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M9 1 L11 7 L17 9 L11 11 L9 17 L7 11 L1 9 L7 7 Z' fill='%23f4c6d0' stroke='%237a5260' stroke-width='1.2'/%3E%3Cpath d='M12 12 L26 26' stroke='%237a5260' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 9 9, auto}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;cursor:var(--cur)}
+body{margin:0;color:var(--ink);font:500 18px/1.55 "Cormorant Garamond",Georgia,serif;overflow-x:clip;
+background:var(--choc) radial-gradient(circle,var(--dot) 3.2px,transparent 3.8px) 0 0/30px 30px;}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle,var(--dot) 3.2px,transparent 3.8px) 15px 15px/30px 30px;pointer-events:none;z-index:-1}
+a{color:inherit}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:var(--cur)}
+
+/* header */
+.top{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,34px) max(16px,3vw) 0}
+.banner{position:relative;background:#4a2f37;color:#fff;border:3px solid var(--pink);border-radius:6px;overflow:hidden;
+display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:min(62vh,520px)}
+.btxt{padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.year{font:400 clamp(88px,15vw,190px)/.9 "Pinyon Script",cursive;margin:0}
+.sub{font:400 clamp(30px,4.6vw,56px)/1.05 "Pinyon Script",cursive;margin:.1em 0 0;color:var(--pink);min-height:2.2em}
+.burl{font:20px "VT323",monospace;color:#cdb3bb;margin-top:18px}
+.collage{position:relative;min-height:300px}
+.pol{position:absolute;background:#fff;padding:7px 7px 26px;box-shadow:0 10px 24px rgba(0,0,0,.45);width:44%}
+.pol img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.pol span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:400 18px "Pinyon Script",cursive;color:#3a2a2e}
+.marq{margin-top:10px;background:var(--pink);color:#2a1d20;border:2px solid #4a2f37;border-radius:4px;overflow:hidden;white-space:nowrap;font:22px/1.5 "VT323",monospace}
+.marq div{display:inline-block;padding-left:100%;animation:mq 38s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+
+/* strass */
+.strass{background:linear-gradient(105deg,#d9d2d6 0%,#fff 18%,#bfb3b9 30%,#fff 38%,#ffd1e3 44%,#fff 50%,#d9d2d6 62%,#fff 80%,#cfc6cb 100%) 0 0/260% 100%;
+-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s ease-in-out infinite}
+@keyframes shine{0%,55%{background-position:100% 0}85%,100%{background-position:0 0}}
+.tw{position:absolute;width:18px;height:18px;opacity:0;animation:twk 5s ease-in-out infinite;pointer-events:none}
+@keyframes twk{0%,70%,100%{opacity:0;transform:scale(.3) rotate(0)}80%{opacity:1;transform:scale(1) rotate(45deg)}}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,3vw) 40px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+.post{background:var(--paper);border:2px solid #4a2f37;border-radius:6px;margin-bottom:22px;position:relative;box-shadow:6px 6px 0 rgba(17,12,13,.55)}
+.date{font:20px "VT323",monospace;color:var(--soft);padding:12px 20px 0}
+.ttl{position:relative;margin:8px 0 0;background:#4a2f37;padding:14px 20px 10px}
+.ttl h2{margin:0;font:400 clamp(44px,6.4vw,74px)/1.05 "Pinyon Script",cursive}
+.body{padding:20px clamp(16px,3vw,30px) 26px;position:relative}
+.foot{border-top:1px dashed var(--line);padding:10px 20px;font:19px "VT323",monospace;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 18px}
+.lab{display:inline-block;font:20px "VT323",monospace;background:var(--baby);border:1px solid var(--line);padding:0 8px;border-radius:3px;margin-bottom:8px}
+h3{font:700 23px/1.2 "Cormorant Garamond",serif;margin:22px 0 8px}
+
+/* 2026 board */
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(4,clamp(62px,8.6vw,104px));gap:5px;background:#fff;padding:6px;border:1px solid var(--line)}
+.board img{width:100%;height:100%;object-fit:cover}
+.board .cap{position:absolute}
+.grat{columns:2 220px;column-gap:28px;padding:0;margin:0;list-style:none}
+.grat li{break-inside:avoid;padding:3px 0 3px 22px;position:relative}
+.grat li::before{content:"";position:absolute;left:2px;top:.6em;width:10px;height:10px;background:var(--pink);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.pend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
+.pc{position:relative;flex:1 1 220px;border:2px solid #4a2f37;background:var(--baby);padding:18px 18px 22px;font-size:21px;font-weight:600}
+.seal{position:absolute;right:-8px;top:-16px;width:94px;height:94px;border-radius:50%;background:var(--pink);color:#4a2f37;border:2px dashed #4a2f37;
+display:grid;place-items:center;text-align:center;font:18px/1 "VT323",monospace;transform:rotate(14deg);box-shadow:0 0 0 4px var(--pink)}
+
+/* mentalidade */
+.inout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col{border:2px solid #4a2f37;border-radius:4px;overflow:hidden;background:var(--paper)}
+.col h4{margin:0;font:400 34px/1.2 "Archivo Black",sans-serif;padding:8px 16px;letter-spacing:.02em}
+.col.in h4{background:var(--pink);color:#4a2f37}.col.out h4{background:#4a2f37;color:#fff}
+.col ul{margin:0;padding:12px 16px 16px;list-style:none}
+.col li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:19px}
+.col li:last-child{border:0}
+.idgaf{margin:22px 0 0;background:var(--choc) radial-gradient(circle,var(--dot) 3px,transparent 3.6px) 0 0/24px 24px;border:2px solid #4a2f37;padding:clamp(20px,4vw,40px);text-align:center;color:#fff}
+.idgaf b{display:block;font:400 clamp(64px,13vw,150px)/.95 "Archivo Black",sans-serif;color:var(--pink);-webkit-text-stroke:2px #4a2f37;text-shadow:5px 5px 0 #4a2f37}
+.idgaf span{display:inline-block;margin-top:12px;background:#4a2f37;padding:6px 14px;font:600 21px "Cormorant Garamond",serif}
+
+/* flip cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:8px}
+.flip{appearance:none;border:0;padding:0;background:none;perspective:900px;aspect-ratio:3/4;position:relative;display:block;width:100%}
+.in3{position:absolute;inset:0;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip.on .in3{transform:rotateY(180deg)}
+.fa,.fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid #4a2f37;border-radius:4px;overflow:hidden}
+.fa{background:#fff;padding:6px 6px 30px}
+.fa img{width:100%;height:100%;object-fit:cover}
+.fa i{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:normal 18px "VT323",monospace;color:#6d5a5f}
+.fb{transform:rotateY(180deg);background:var(--pink) radial-gradient(circle,#fff6 2.5px,transparent 3px) 0 0/18px 18px;color:#4a2f37;display:grid;place-items:center;padding:14px;text-align:center}
+.fb p{margin:0;background:#fffafb;border:2px solid #4a2f37;padding:12px 10px;font:600 20px/1.25 "Cormorant Garamond",serif;box-shadow:3px 3px 0 #4a2f37}
+.txtf{display:grid;place-items:center;height:100%;text-align:center;background:var(--baby);color:var(--ink);padding:12px}
+.xp{display:flex;flex-direction:column;height:100%;background:#ece9d8;color:#111}
+.xpbar{background:linear-gradient(#c98a9b,#a3687a 45%,#8c5e6b);color:#fff;font:600 13px Tahoma,Verdana,sans-serif;padding:4px 6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.xpbar u{text-decoration:none;display:flex;gap:3px}.xpbar u s{width:15px;height:15px;border:1px solid #fff;border-radius:3px;background:#d76aa1;display:block}
+.xpbar u s:last-child{background:#e0565f}
+.xpin{flex:1;display:grid;place-items:center;padding:10px;font:22px/1.2 "VT323",monospace;text-align:center}
+.stamp{position:absolute;right:8px;top:8px;border:2px solid #8c5e6b;color:#8c5e6b;font:600 13px/1.1 Tahoma,sans-serif;padding:5px 8px;border-radius:50%;transform:rotate(-14deg);background:#fff9;text-align:center}
+.hint{font:19px "VT323",monospace;color:var(--soft);margin:0 0 6px}
+
+/* highlight */
+.hl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;margin-bottom:8px}
+.hl>div:first-child{container-type:inline-size}
+.angelic{font:400 min(140px,20cqi)/1.1 "Pinyon Script",cursive;white-space:nowrap;margin:0;text-align:center;
+color:var(--ink);text-shadow:2px 2px 0 var(--pink)}
+.quote{font:italic 500 clamp(24px,3vw,32px)/1.25 "Cormorant Garamond",serif;text-align:center;margin:6px 0 0}
+.tilt{background:#fff;padding:8px 8px 32px;border:1px solid #ddd;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:rotate(3deg);position:relative}
+.tilt span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:400 22px "Pinyon Script",cursive;color:#3a2a2e}
+.brains img{border:2px solid #4a2f37}
+.shelf{display:flex;align-items:flex-end;gap:6px;padding:14px 14px 0;border-bottom:12px solid #8a6b62;background:var(--baby);overflow-x:auto;margin-top:8px}
+.bk{flex:none;width:52px;border:2px solid #4a2f37;border-bottom:0;border-radius:3px 3px 0 0;writing-mode:vertical-rl;transform:rotate(180deg);
+font:700 17px/1 "Cormorant Garamond",serif;display:flex;align-items:center;justify-content:space-between;padding:10px 0;gap:8px;color:#4a2f37}
+.bk small{font:17px "VT323",monospace}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:18px}
+.pics .tilt:nth-child(2n){transform:rotate(-2.5deg)}
+.pics img{width:100%;aspect-ratio:4/3;object-fit:cover}
+
+/* stickers */
+.stk{position:absolute;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.stk img{border:5px solid #fff;pointer-events:none;-webkit-user-drag:none}
+.stk.drag{cursor:grabbing;z-index:9}
+.stk.cut img{border-radius:8px}
+
+/* sidebar */
+aside{display:grid;gap:16px}
+.wid{background:var(--paper);border:2px solid #4a2f37;border-radius:6px;box-shadow:5px 5px 0 rgba(17,12,13,.55);overflow:hidden}
+.wid h5{margin:0;background:var(--pink);color:#4a2f37;font:22px/1.4 "VT323",monospace;padding:2px 12px;border-bottom:2px solid #4a2f37}
+.wb{padding:12px 14px}
+.me{display:flex;gap:12px;align-items:center}
+.me img{width:86px;height:86px;object-fit:cover;border:2px solid #4a2f37;border-radius:4px;flex:none}
+.me b{font:400 40px/1 "Pinyon Script",cursive;display:block}
+.dl{margin:10px 0 0;font-size:18px}
+.dl dt{font:18px "VT323",monospace;color:var(--soft)}.dl dd{margin:0 0 6px;font-weight:600;line-height:1.25}
+.wmp{background:#ece9d8;color:#111;border:0;box-shadow:5px 5px 0 rgba(17,12,13,.55);border-radius:8px 8px 4px 4px;overflow:hidden;border:2px solid #6b3f4c}
+.vis{height:110px;background:#000;display:flex;align-items:flex-end;gap:3px;padding:8px;position:relative;overflow:hidden}
+.vis i{flex:1;background:linear-gradient(#fff,#f4c6d0 30%,#a3687a);height:30%;animation:eq 1.1s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes eq{to{height:90%}}
+.paused .vis i{animation-play-state:paused}
+.vis span{position:absolute;top:6px;left:8px;right:8px;color:#f4c6d0;font:18px "VT323",monospace;white-space:nowrap;overflow:hidden}
+.trk{padding:8px 10px 4px;font:13px Tahoma,Verdana,sans-serif}
+.trk b{display:block;font-size:14px}
+.prog{margin:6px 10px;height:7px;background:#c7c3b2;border:1px solid #8b8778;border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(#ffd6e8,#a3687a)}
+.ctr{display:flex;align-items:center;gap:8px;padding:4px 10px 10px;font:12px Tahoma,sans-serif}
+.pp{width:44px;height:44px;border-radius:50%;border:2px solid #6b3f4c;background:radial-gradient(circle at 35% 30%,#fff,#efc9d2 50%,#a3687a);display:grid;place-items:center}
+.pp svg{width:16px;height:16px}
+.arch a{display:block;padding:4px 0;text-decoration:none;border-bottom:1px dashed var(--line);font-weight:600}
+.arch a:last-child{border:0}
+.arch a::before{content:"\25B8  ";color:var(--soft)}
+.aff{font:19px/1.4 "Courier Prime",monospace;min-height:5.8em}
+.aff::after{content:"|";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.selos{display:flex;flex-wrap:wrap;gap:6px}
+.selo{width:88px;height:31px;border:1px solid #4a2f37;display:grid;place-items:center;font:15px/1 "VT323",monospace;text-align:center;overflow:hidden}
+.footer{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw) 40px}
+.footer div{background:#000;border:2px solid var(--pink);border-radius:6px;text-align:center;padding:16px;color:#cdb3bb;font:20px "VT323",monospace}
+.footer img{margin:0 auto 6px;max-width:min(360px,80%)}
+
+
+.ts{position:absolute;z-index:6;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;white-space:nowrap;line-height:1;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}
+.ts.drag{cursor:grabbing;z-index:9}
+.ts.gl{font:400 46px "Pinyon Script",cursive;padding:6px 18px 12px;background:#4a2f37;border:3px solid #fff;border-radius:40px;color:#f4c6d0;
+background-image:radial-gradient(circle,#fff 1px,transparent 1.5px);background-size:9px 9px}
+.ts.bub{font:400 40px "Archivo Black",sans-serif;color:#f4c6d0;-webkit-text-stroke:2px #4a2f37;text-shadow:3px 3px 0 #4a2f37,0 0 0 #fff;padding:4px 10px;background:#fff;border:3px solid #4a2f37;border-radius:14px}
+.ts.chr{font:400 34px "Archivo Black",sans-serif;padding:8px 14px;border:3px solid #4a2f37;border-radius:6px;color:#4a2f37;background:linear-gradient(#fff,#cfc6cb 45%,#8e868a 50%,#e9e4e6)}
+.ts.tag{font:26px "VT323",monospace;padding:8px 16px 8px 26px;background:#f4c6d0;color:#4a2f37;border:2px solid #4a2f37;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%)}
+.ts.star{font:400 30px/1 "Pinyon Script",cursive;width:110px;height:110px;display:grid;place-items:center;text-align:center;color:#4a2f37;background:#f4c6d0;
+clip-path:polygon(50% 0,61% 32%,95% 25%,70% 50%,95% 75%,61% 68%,50% 100%,39% 68%,5% 75%,30% 50%,5% 25%,39% 32%)}
+.ts.lip{font:italic 600 34px "Cormorant Garamond",serif;padding:6px 16px;background:#fff;color:#a3687a;border:2px dashed #a3687a;border-radius:4px}
+@media(max-width:720px){.ts{scale:.75}}
+.spark{position:fixed;pointer-events:none;z-index:99;width:16px;height:16px;margin:-8px 0 0 -8px}
+
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr) 240px}.hl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+.wrap{grid-template-columns:minmax(0,1fr)}
+.banner{grid-template-columns:minmax(0,1fr)}.collage{min-height:260px}
+.hl{grid-template-columns:minmax(0,1fr)}
+.board{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:clamp(70px,20vw,110px);grid-auto-flow:dense}
+.board>*{grid-area:auto!important}.board .big{grid-column:span 2!important;grid-row:span 2!important}
+}
+@media(max-width:520px){.inout{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.marq div{padding-left:12px;white-space:normal}}
+.vb-back{position:fixed;top:12px;left:12px;z-index:50;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:#fffafb;color:#4a2f37;border:1.5px solid #f4c6d0;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(74,47,55,.25)}
+</style>
+</head>
+<body>
+<a href="../#painel" class="vb-back" aria-label="Voltar ao painel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>voltar ao painel</a>
+
+<header class="top">
+  <div class="banner" id="banner">
+    <div class="btxt">
+      <h1 class="year strass">2027</h1>
+      <p class="sub" id="sub">minhas manifestações visualizadas</p>
+      <div class="burl">julia.blogspot.com · postado com amor · since 2027</div>
+    </div>
+    <div class="collage">
+      <div class="pol" style="left:6%;top:9%;transform:rotate(-7deg)"><img src="img/hair.jpg" alt="Cabelo castanho com cachos largos"><span>shiny hair</span></div>
+      <div class="pol" style="left:44%;top:5%;transform:rotate(6deg);width:42%"><img src="img/lilies.jpg" alt="Buquê de lírios rosa"><span>angel</span></div>
+      <div class="pol" style="left:26%;top:44%;transform:rotate(-2deg);width:40%"><img src="img/plane.jpg" alt="Janela de avião ao pôr do sol"><span>bon voyage</span></div>
+    </div>
+    <div class="stk" style="right:2%;bottom:4%;width:150px"><img src="img/swag.jpg" alt="Adesivo #SWAG"></div>
+  </div>
+  <div class="marq" aria-label="Afirmações"><div>Manifesting a year of academic success &nbsp;✦&nbsp; I love my life, and I am grateful for everything I have &nbsp;✦&nbsp; my family and i are happy and healthy &nbsp;✦&nbsp; I radiate love, health, &amp; happiness wherever I go &nbsp;✦&nbsp; tudo que eu quero já é meu &nbsp;✦&nbsp; beauty and brains &nbsp;✦&nbsp; stay educated &nbsp;✦&nbsp;</div></div>
+</header>
+
+<div class="wrap">
+<main>
+
+<!-- PAG 2 -->
+<article class="post" id="realizacoes">
+  <div class="date">quinta-feira, 31 de dezembro de 2026</div>
+  <div class="ttl"><h2 class="strass">Realizações de 2026</h2></div>
+  <div class="body">
+    <span class="lab">vision board de 2026</span>
+    <div class="board" id="board"></div>
+    <h3>sou grata por ter:</h3>
+    <ul class="grat">
+      <li>focado na academia</li><li>melhorado minha pele</li><li>estudado bastante</li><li>lido livros</li><li>feito novas amizades</li>
+      <li>construído memórias</li><li>sorrido durante um beijo</li><li>viajado para o Paraguai, o Chile e São Paulo</li><li>ido a festas</li>
+    </ul>
+    <h3>pendências:</h3>
+    <div class="pend">
+      <div class="pc">tirar a CNH<div class="seal">passa<br>pra<br>2027</div></div>
+      <div class="pc">passar em Psicologia na federal<div class="seal">passa<br>pra<br>2027</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>postado por Júlia às 23:59</span><span>marcadores: gratidão, 2026</span></div>
+</article>
+
+<!-- PAG 3 -->
+<article class="post" id="mentalidade">
+  <div class="date">sexta-feira, 1 de janeiro de 2027</div>
+  <div class="ttl"><h2 class="strass">Mentalidade + Personalidade</h2></div>
+  <div class="body">
+    <div class="inout">
+      <div class="col in"><h4>IN'S</h4><ul>
+        <li>tenho um objetivo e uma visão de futuro muito específicos e farei de tudo para alcançá-los.</li>
+        <li>ser mais paciente (principalmente com as pessoas que eu amo).</li>
+        <li>tudo que eu quero já é meu.</li></ul></div>
+      <div class="col out"><h4>OUT'S</h4><ul>
+        <li>chega de autodepreciação: sou inteligente, sou atraente, sou capaz.</li>
+        <li>pensamentos negativos atraem negatividade.</li>
+        <li>parar de fazer comentários sobre cometer suicídio, mesmo que em forma de ironia.</li></ul></div>
+    </div>
+    <div class="idgaf"><b>IDGAF!</b><span>não me importar com nada que não agregue à minha vida.</span></div>
+    <div class="pics" style="min-height:40px">
+      <div class="tilt"><img src="img/harvey.jpg" alt="Meme: back to focusing on what really matters (me)" style="aspect-ratio:auto"><span>me, myself &amp; i</span></div>
+      <div class="tilt"><img src="img/whatever.jpg" alt="Meme: girl whatever" style="aspect-ratio:auto"><span>girl whatever</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>postado por Júlia às 00:01</span><span>marcadores: mindset, IDGAF</span></div>
+</article>
+
+<!-- PAG 4 -->
+<article class="post" id="aparencia">
+  <div class="date">sábado, 2 de janeiro de 2027</div>
+  <div class="ttl"><h2 class="strass">Aparência</h2></div>
+  <div class="body">
+    <div class="hl">
+      <div><p class="angelic">ANGELIC</p><p class="quote">Clear skin, shiny hair, fit body, healthy mind.</p></div>
+      <div class="tilt" style="max-width:260px;justify-self:center"><img src="img/nails.jpg" alt="Unhas amendoadas rosa-perolado" style="aspect-ratio:1;object-fit:cover"><span>pretty in pink</span></div>
+    </div>
+    <p class="hint">toque nas fotos pra virar ✦</p>
+    <div class="cards" data-cards="ap"></div>
+    <div class="stk cut" style="right:-10px;top:-40px;width:120px"><img src="img/angel.jpg" alt="Adesivo Angel"></div>
+  </div>
+  <div class="foot"><span>postado por Júlia às 07:00</span><span>marcadores: glow up, angelic</span></div>
+</article>
+
+<!-- PAG 5 -->
+<article class="post" id="intelecto">
+  <div class="date">domingo, 3 de janeiro de 2027</div>
+  <div class="ttl"><h2 class="strass">Intelecto</h2></div>
+  <div class="body">
+    <div class="hl">
+      <div class="brains"><img src="img/brains.jpg" alt="Meme: beauty and brains"></div>
+      <div><p class="quote" style="font-size:clamp(28px,3.6vw,40px)"><em>beauty and brains</em></p>
+        <p class="quote" style="font-size:20px;margin-top:10px">Manifesting a year of academic success</p></div>
+    </div>
+    <p class="hint">toque nas fotos pra virar ✦</p>
+    <div class="cards" data-cards="in"></div>
+    <h3>clássicos de 2027 · do mais fácil pro mais difícil</h3>
+    <div class="shelf" id="shelf"></div>
+    <div class="stk" style="right:6px;top:-34px;width:150px;transform:rotate(-6deg)"><img src="img/educated.jpg" alt="Adesivo stay educated"></div>
+  </div>
+  <div class="foot"><span>postado por Júlia às 14:30</span><span>marcadores: psicologia, leitura, federal</span></div>
+</article>
+
+<!-- PAG 6 -->
+<article class="post" id="pessoal">
+  <div class="date">segunda-feira, 4 de janeiro de 2027</div>
+  <div class="ttl"><h2 class="strass">Pessoal</h2></div>
+  <div class="body">
+    <p class="hint">toque nas fotos pra virar ✦</p>
+    <div class="cards" data-cards="pe"></div>
+    <div class="pics">
+      <div class="tilt"><img src="img/kiss.jpg" alt="Casal se beijando num bar à noite"><span>smiling in the middle of a kiss</span></div>
+      <div class="tilt"><img src="img/bouquet.jpg" alt="Mãos dadas e buquê de flores"><span>kind people only</span></div>
+      <div class="tilt"><img src="img/stanley.jpg" alt="Halteres, tênis e garrafa rosa"><span>healthy habits</span></div>
+    </div>
+    <div class="stk cut" style="left:-14px;bottom:-30px;width:130px;transform:rotate(-8deg)"><img src="img/doll.jpg" alt="Adesivo boneca"></div>
+  </div>
+  <div class="foot"><span>postado por Júlia às 21:12</span><span>marcadores: amizades, viagens, vida</span></div>
+</article>
+
+</main>
+
+<aside>
+  <section class="wid">
+    <h5>sobre mim</h5>
+    <div class="wb">
+      <div class="me"><img src="img/doll.jpg" alt="Avatar"><div><b>Júlia</b><span style="font:18px 'VT323',monospace">yo soy la princesa</span></div></div>
+      <dl class="dl">
+        <dt>frase</dt><dd>IDGAF</dd>
+        <dt>signo</dt><dd>Câncer</dd>
+        <dt>livro do momento e da vida</dt><dd>A Redoma de Vidro</dd>
+        <dt>vibe</dt><dd>beauty and brains</dd>
+        <dt>status</dt><dd>im so iconic, im so cool, im so fun</dd>
+        <dt>apelido secreto</dt><dd>Baby Fawn</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wmp" id="wmp">
+    <div class="xpbar"><span>Windows Media Player</span><u><s></s><s></s><s></s></u></div>
+    <div class="vis" id="vis"><span id="np">tocando agora ✦ Young and Beautiful ✦ Lana Del Rey ✦</span></div>
+    <div class="trk"><b>Young and Beautiful</b>Lana Del Rey</div>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="ctr"><button class="pp" id="pp" aria-label="Pausar"><svg viewBox="0 0 16 16"><path id="ppi" d="M4 2h3v12H4zM9 2h3v12H9z" fill="#3a1028"/></svg></button><span id="tm">0:00 / 3:56</span></div>
+  </section>
+
+  <section class="wid">
+    <h5>arquivo do blog</h5>
+    <div class="wb arch">
+      <a href="#realizacoes">Realizações de 2026</a><a href="#mentalidade">Mentalidade + Personalidade</a>
+      <a href="#aparencia">Aparência</a><a href="#intelecto">Intelecto</a><a href="#pessoal">Pessoal</a>
+    </div>
+  </section>
+
+  <section class="wid">
+    <h5>afirmações</h5>
+    <div class="wb"><div class="aff" id="aff">I love my life, and I am grateful for everything I have.</div></div>
+  </section>
+
+  <section class="wid">
+    <h5>selos</h5>
+    <div class="wb selos" id="selos"></div>
+  </section>
+</aside>
+</div>
+
+<footer class="footer"><div><img src="img/blessed.jpg" alt="Blessed em strass">© 2027 · minhas manifestações visualizadas</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>s;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 2026 board, horizontal */
+const B=[['b26-hair','1/1/3/2'],['b26-skin','1/2/2/4'],['b26-psi','2/2/4/3'],['b26-kiss','2/3/3/4'],['b26-car','3/3/4/4'],
+['b26-read','1/4/4/6','big'],['b26-gym','1/6/3/7'],['b26-laugh','1/7/2/8'],['b26-pass','1/8/2/9'],['b26-book','2/7/3/9'],
+['b26-ballet','3/1/5/2'],['b26-study','3/6/4/8'],['b26-drive','3/8/5/9'],['b26-mem','4/2/5/4'],['b26-flow','4/4/5/6'],['b26-cam','4/6/5/8']];
+$('#board').innerHTML=B.map(([f,a,c])=>`<div class="${c||''}" style="grid-area:${a}"><img src="img/${f}.jpg" alt=""></div>`).join('');
+
+/* flip cards: [front image or null, goal text, front label, extra] */
+const C={
+ap:[['hair','cuidar do meu cabelo e da minha pele'],['treadmill','academia 5x por semana'],[null,'alimentação limpa e equilibrada','alimentacao.txt'],
+['stanley','beber mais ÁGUA'],['nails','unhas feitas 1x por semana']],
+in:[['educated','estudar de maneira consciente e realista'],['psycho','cursar Psicologia na FEDERAL'],['books','aumentar meu repertório cultural'],
+['academic','equilibrar os estudos obrigatórios com os assuntos do meu interesse'],['reading','ler ao menos 4 clássicos no ano'],
+[null,'não abandonar meu hobby de leitura','leitura.exe'],[null,'fazer um curso de oratória','oratoria.exe']],
+pe:[['girls','fazer novas amizades e cultivar as que já tenho'],['driving','tirar a CNH depois da aprovação no VESTIBULAR'],['plane','viajar','','Portugal'],
+['dinner','ter relacionamentos saudáveis com pessoas gentis'],[null,'ser mais organizada','organizacao.txt'],[null,'menos tempo de tela em aplicativos supérfluos','tela.exe'],
+[null,'ter uma fonte de renda','renda.exe'],['wmp','ter um sono regulado']]};
+const front=([img,t,file,st])=>img
+ ?`<span class="fa"><img src="img/${img}.jpg" alt=""><i>toque ✦</i>${st?`<span class="stamp">${st}<br>2027</span>`:''}</span>`
+ :`<span class="fa" style="padding:0"><span class="xp"><span class="xpbar"><span>${file}</span><u><s></s><s></s><s></s></u></span><span class="xpin">carregando<br>meta...<br>toque ✦</span></span></span>`;
+document.querySelectorAll('[data-cards]').forEach(el=>{
+  el.innerHTML=C[el.dataset.cards].map(c=>`<button class="flip" aria-label="${c[1]}"><span class="in3">${front(c)}<span class="fb"><p>${c[1]}</p></span></span></button>`).join('');
+});
+document.addEventListener('click',e=>{const f=e.target.closest('.flip');if(f)f.classList.toggle('on')});
+
+/* classics shelf */
+const K=[['Noites Brancas','Dostoiévski','#f6dde2',230],['A Metamorfose','Kafka','#f4c6d0',214],['A Morte de Ivan Ilitch','Tolstói','#e9dfd3',240],
+['Mulherzinhas','Alcott','#f2c6d0',262],['Mrs. Dalloway','Woolf','#d9cfd6',226],['Crime e Castigo','Dostoiévski','#c99aa8',278]];
+$('#shelf').innerHTML=K.map(([t,a,c,h],i)=>`<div class="bk" style="background:${c};height:${h}px"><span>${t}</span><small>${i+1} · ${a}</small></div>`).join('');
+
+/* selos 88x31 */
+const S=[['I ♡ ME','#fff','#4a2f37'],['#SWAG','#f4c6d0','#4a2f37'],['angel','#fbe3eb','#7a5260'],['stay educated','#4a2f37','#f4c6d0'],
+['IDGAF','#7a5260','#f6dde2'],['blessed','#000','#fff'],['girl whatever','#f6dde2','#4a2f37'],['beauty &amp; brains','#fff','#a3687a'],['je t\'aime','#f4c6d0','#fff'],['psi 2027','#4a2f37','#fff']];
+$('#selos').innerHTML=S.map(([t,b,c])=>`<span class="selo" style="background:${b};color:${c}">${t}</span>`).join('');
+
+/* twinkles on title bands */
+const star=c=>`<svg viewBox="0 0 20 20"><path d="M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z" fill="${c}"/></svg>`;
+document.querySelectorAll('.ttl,#banner').forEach((t,j)=>{for(let i=0;i<4;i++){const s=document.createElement('span');s.className='tw';
+ s.innerHTML=star(i%2?'#f4c6d0':'#fff');s.style.left=(8+Math.random()*84)+'%';s.style.top=(10+Math.random()*70)+'%';s.style.animationDelay=(Math.random()*5+j*.3)+'s';t.appendChild(s)}});
+
+/* typewriter */
+const type=(el,txt,sp=55)=>new Promise(r=>{el.textContent='';let i=0;const go=()=>{el.textContent=txt.slice(0,++i);i<txt.length?setTimeout(go,sp):r()};go()});
+if(!RM){const sub=$('#sub');type(sub,sub.textContent,70);}
+const A=['I love my life, and I am grateful for everything I have.','my family and i are happy and healthy','I radiate love, health, & happiness wherever I go.','tudo que eu quero já é meu.','Manifesting a year of academic success'];
+let ai=0;const aff=$('#aff');
+const cycle=async()=>{await type(aff,A[ai%A.length],45);ai++;setTimeout(cycle,3800)};
+if(!RM)setTimeout(cycle,3000);
+
+/* fake player */
+let t=0,play=!RM;const D=236,bar=$('#bar'),tm=$('#tm'),wmp=$('#wmp');
+$('#vis').insertAdjacentHTML('beforeend',Array.from({length:18},(_,i)=>`<i style="animation-delay:${(i*137%900)/1000}s;animation-duration:${.6+(i*53%70)/100}s"></i>`).join(''));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const setP=()=>{wmp.classList.toggle('paused',!play);$('#ppi').setAttribute('d',play?'M4 2h3v12H4zM9 2h3v12H9z':'M4 2l10 6-10 6z');$('#pp').setAttribute('aria-label',play?'Pausar':'Tocar')};
+setP();
+setInterval(()=>{if(!play)return;t=(t+1)%D;bar.style.width=(t/D*100)+'%';tm.textContent=fmt(t)+' / '+fmt(D)},1000);
+$('#pp').addEventListener('click',()=>{play=!play;setP()});
+const np=$('#np');let off=0;setInterval(()=>{if(!play||RM)return;const s='tocando agora ✦ Young and Beautiful ✦ Lana Del Rey ✦ ';off=(off+1)%s.length;np.textContent=(s+s).slice(off,off+40)},260);
+
+/* text stickers */
+const T=[['#banner','bitch','gl','left:52%;top:68%;rotate:-8deg'],['#banner','that\'s hot','tag','left:3%;bottom:6%;rotate:4deg'],
+['#realizacoes','iconic','bub','right:-14px;top:52px;rotate:9deg'],['#realizacoes','xoxo','lip','right:30%;top:-14px;rotate:-6deg'],
+['#mentalidade','cunt','chr','right:-16px;top:58px;rotate:-7deg'],['#mentalidade','drama queen','tag','left:-10px;bottom:46px;rotate:-5deg'],
+['#mentalidade','slay','gl','right:22%;bottom:28px;rotate:6deg'],
+['#aparencia','it girl','star','left:-26px;bottom:150px;rotate:-12deg'],['#aparencia','babe','bub','right:-12px;bottom:40px;rotate:-6deg'],
+['#intelecto','smart bitch','gl','left:-14px;bottom:50px;rotate:-5deg'],['#intelecto','so fetch','lip','right:-10px;bottom:120px;rotate:7deg'],
+['#pessoal','hot mess','chr','right:-14px;top:50px;rotate:8deg'],['#pessoal','princess','star','right:20px;bottom:30px;rotate:10deg']];
+T.forEach(([p,t,c,st])=>{const el=document.createElement('span');el.className='stk ts '+c;el.textContent=t;el.style.cssText=st;
+ (p==='#banner'?$(p):$(p)).appendChild(el)});
+/* draggable stickers */
+document.querySelectorAll('.stk').forEach(st=>{
+  let sx,sy,ox,oy,id=null;
+  st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);st.classList.add('drag');
+    const p=st.offsetParent.getBoundingClientRect(),r=st.getBoundingClientRect();
+    st.style.left=(r.left-p.left)+'px';st.style.top=(r.top-p.top)+'px';st.style.right='auto';st.style.bottom='auto';
+    sx=e.clientX;sy=e.clientY;ox=r.left-p.left;oy=r.top-p.top;e.stopPropagation()});
+  st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;st.style.left=(ox+e.clientX-sx)+'px';st.style.top=(oy+e.clientY-sy)+'px'});
+  const up=()=>{id=null;st.classList.remove('drag')};
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+});
+
+/* sparkles and hearts where you touch */
+const heart=c=>`<svg viewBox="0 0 20 20"><path d="M10 18C4 13 1 10 1 6.5A4.5 4.5 0 0 1 10 4a4.5 4.5 0 0 1 9 2.5C19 10 16 13 10 18Z" fill="${c}" stroke="#7a5260" stroke-width="1"/></svg>`;
+const cols=['#f4c6d0','#fff','#f6dde2','#d9d2d6','#a3687a'];
+document.addEventListener('pointerdown',e=>{
+  if(RM)return;
+  for(let i=0;i<9;i++){const s=document.createElement('span');s.className='spark';
+    const c=cols[i%cols.length];s.innerHTML=i%4===0?heart('#f4c6d0'):star(c);
+    s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2,d=30+Math.random()*50,sc=.5+Math.random()*.9;
+    s.animate([{transform:'translate(0,0) scale(.2) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+20}px) scale(${sc}) rotate(${a*60}deg)`,opacity:0}],
+      {duration:700+Math.random()*400,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>s.remove();}
+},{passive:true});
+}
+</script>
+</body>
+</html>

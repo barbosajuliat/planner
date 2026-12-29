@@ -1,5 +1,5 @@
 // Service worker: guarda o app para abrir rápido e funcionar sem internet.
-const V = 'mps-v18';
+const V = 'mps-v19';
 const C = 'mps-covers';
 const COVER_HOSTS = ['books.google.com','books.googleusercontent.com','covers.openlibrary.org','archive.org'];
 const FILES = ['./','./index.html','./manifest.webmanifest','./fonts/fonts.css','./fonts/f0.woff2','./fonts/f1.woff2','./fonts/q0.woff2','./fonts/q1.woff2','./fonts/q2.woff2','./fonts/q3.woff2',

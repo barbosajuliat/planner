@@ -67,7 +67,7 @@ function renderFinancas(v){
     : '<p class="empty">Defina quanto quer gastar no máximo por categoria. Aviso quando chegar perto.</p>';
   var metas = all('meta').sort(function(a, b){ return (a.ord || 0) - (b.ord || 0) });
   var mh = metas.length ? metas.map(function(m){ var p = Math.min(1, (m.saved || 0) / m.alvo);
-    return '<button class="meta" data-act="metaEdit" data-id="' + esc(m.id) + '"><div class="row" style="justify-content:space-between"><b>' + esc(m.name) + '</b><span class="small muted">' + Math.round(p * 100) + '%</span></div><div class="bar"><i style="width:' + p * 100 + '%"></i></div><span class="small muted">' + brl(m.saved || 0) + ' de ' + brl(m.alvo) + (m.prazo ? ' · até ' + MESES[+m.prazo.slice(5, 7) - 1] + ' de ' + m.prazo.slice(0, 4) : '') + (m.mensal ? ' · ' + brl(m.mensal) + ' por mês' : '') + '</span></button>' }).join('') : '<p class="empty">Viagem, CNH, um perfume… crie uma meta e acompanhe quanto já guardou.</p>';
+    return '<button class="meta" data-act="metaEdit" data-id="' + esc(m.id) + '"><div class="row" style="justify-content:space-between"><b>' + esc(m.name) + '</b><span class="small muted">' + Math.round(p * 100) + '%</span></div><div class="bar"><i style="width:' + p * 100 + '%"></i></div><span class="small muted">' + brl(m.saved || 0) + ' de ' + brl(m.alvo) + (m.prazo ? ' · até ' + MESES[+m.prazo.slice(5, 7) - 1] + ' de ' + m.prazo.slice(0, 4) : '') + (m.mensal ? ' · ' + brl(m.mensal) + ' por mês' : '') + '</span>' + (metaPlan(m) ? '<span class="small meta-plan">' + metaPlan(m) + '</span>' : '') + '</button>' }).join('') : '<p class="empty">Viagem, CNH, um perfume… crie uma meta e acompanhe quanto já guardou.</p>';
   var wish = all('wish').filter(function(w){ return !w.bought }).sort(function(a, b){ return (a.upd || 0) - (b.upd || 0) });
   var wh = wish.length ? '<div class="pn-list">' + wish.map(function(w){ return '<button class="pn-ev" data-act="wishEdit" data-id="' + esc(w.id) + '"><span class="grow">' + esc(w.name) + (w.store ? ' <small>' + esc(w.store) + '</small>' : '') + '</span><span class="muted">' + (w.price ? brl(w.price) : '') + '</span></button>' }).join('') + '</div>' : '<p class="empty">Coloque aqui o que você quer comprar e pense uns dias antes.</p>';
   var tip = finTip(mo, s);
@@ -125,8 +125,10 @@ ACT.metaEdit = function(b){
     (isNew ? '' : '<div class="row" style="flex-wrap:nowrap"><input name="add" inputmode="decimal" placeholder="Quanto guardou agora? (R$)"><button type="button" class="btn pri" data-x="add">' + ic('plus') + 'Guardar</button></div><hr class="sep">') +
     '<label class="f">Nome<input name="name" value="' + esc(m.name) + '" placeholder="Ex.: Viagem para Portugal" required></label>' +
     '<div class="f2"><label class="f">Quanto precisa (R$)<input name="alvo" inputmode="decimal" value="' + fmtIn(m.alvo) + '" required></label><label class="f">Já guardou (R$)<input name="saved" inputmode="decimal" value="' + fmtIn(m.saved) + '"></label></div>' +
-    '<div class="f2"><label class="f">Guardar todo mês (R$, opcional)<input name="mensal" inputmode="decimal" value="' + fmtIn(m.mensal) + '" placeholder="Ex.: 50,00"></label><label class="f">Prazo (opcional)<input type="month" name="prazo" value="' + esc((m.prazo || '').slice(0, 7)) + '"></label></div><p class="small muted" style="margin:-4px 0 8px">Com o valor mensal, todo começo de mês aparece um lembrete para guardar.</p>' +
+    '<div class="f2"><label class="f">Guardar todo mês (R$, opcional)<input name="mensal" inputmode="decimal" value="' + fmtIn(m.mensal) + '" placeholder="Ex.: 50,00"></label><label class="f">Prazo (opcional)<input type="month" name="prazo" value="' + esc((m.prazo || '').slice(0, 7)) + '"></label></div><p class="small meta-plan" data-plan style="margin:-4px 0 8px"></p><p class="small muted" style="margin:0 0 8px">Coloque o prazo para saber quanto guardar por mês, ou o valor mensal para saber quando chega lá. Com o valor mensal, todo começo de mês aparece um lembrete.</p>' +
     '<div class="acts">' + (isNew ? '' : '<button type="button" class="btn dng" data-x="del">' + ic('trash') + 'Excluir</button><span class="grow"></span>') + '<button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn pri">Salvar</button></div></form>');
+  var upd = function(){ var pz = fv(md, 'prazo'), t = {alvo:parseBRL(fv(md, 'alvo')), saved:parseBRL(fv(md, 'saved')) || 0, mensal:parseBRL(fv(md, 'mensal')) || 0, prazo:pz ? pz + '-01' : null, pg:m.pg}; md.querySelector('[data-plan]').innerHTML = t.alvo > 0 ? metaPlan(t) : '' };
+  $$('input', md).forEach(function(i){ i.addEventListener('input', upd) }); upd();
   var ad = md.querySelector('[data-x=add]'); if(ad) ad.onclick = function(){ var v = parseBRL(fv(md, 'add')); if(!(v > 0)) return; m.saved = Math.round(((m.saved || 0) + v) * 100) / 100; metaLog(m, v); tx('Guardado na meta', function(){ put('meta', m) }); closeModal(md.parentNode); if(m.saved >= m.alvo) toast('Meta "' + m.name + '" completa. Parabéns!') };
   var dl = md.querySelector('[data-x=del]'); if(dl) dl.onclick = function(){ closeModal(md.parentNode); tx('Meta excluída', function(){ del('meta', m.id) }) };
   md.querySelector('form').onsubmit = function(e){ e.preventDefault(); var a = parseBRL(fv(md, 'alvo')); if(!(a > 0)){ toast('Coloque quanto precisa'); return }
@@ -211,3 +213,19 @@ function finRetroHtml(mo){
     (now ? '' : '<p class="rt-msg">' + msg + '</p>');
 }
 ACT.finRetro = function(b){ modal(finRetroHtml(b.dataset.m) + '<div class="acts"><button class="btn pri" data-close>Fechar</button></div>', {wide:true}) };
+
+// ===== estimativa da meta: quanto por mês até o prazo, ou quando chega com o valor mensal =====
+function moIdx(mo){ return +mo.slice(0, 4) * 12 + (+mo.slice(5, 7) - 1) }
+function metaPlan(m){
+  var falta = Math.round((m.alvo - (m.saved || 0)) * 100) / 100; if(!(m.alvo > 0)) return '';
+  if(falta <= 0) return 'Meta completa.';
+  var mo = today().slice(0, 7), start = m.pg && m.pg[mo] === 'ok' ? moAdd(mo, 1) : mo, out = [];
+  var mlab = function(x){ return MESES[+x.slice(5, 7) - 1] + ' de ' + x.slice(0, 4) };
+  if(m.prazo){ var n = moIdx(m.prazo.slice(0, 7)) - moIdx(start) + 1;
+    if(n <= 0) out.push('O prazo já passou; faltam ' + brl(falta) + '.');
+    else out.push('Para chegar até ' + mlab(m.prazo) + ': guarde <b>' + brl(Math.ceil(falta / n * 100) / 100) + ' por mês</b> (' + n + (n === 1 ? ' mês' : ' meses') + ').') }
+  if(m.mensal > 0){ var k = Math.ceil(falta / m.mensal - 1e-9), end = moAdd(start, k - 1);
+    var ok = !m.prazo || moIdx(end) <= moIdx(m.prazo.slice(0, 7));
+    out.push('Guardando ' + brl(m.mensal) + ' por mês, você chega lá em <b>' + mlab(end) + '</b> (' + k + (k === 1 ? ' mês' : ' meses') + ')' + (m.prazo ? (ok ? ', dentro do prazo.' : ', depois do prazo.') : '.')) }
+  return out.join(' ');
+}

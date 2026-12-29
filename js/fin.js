@@ -3,7 +3,14 @@ var FIN = {mo:null, cat:''};
 var FORMAS = ['Pix', 'Débito', 'Dinheiro', 'Cartão dos pais'];
 var CATS_OUT = ['Compras online', 'Lanches', 'Beleza', 'Roupas', 'Transporte', 'Presentes', 'Saídas', 'Outros'];
 var CATS_IN = ['Presente', 'Venda', 'Mesada', 'Outros'];
-function fcfg(){ return Object.assign({limits:{}, cartao:0, catsOut:CATS_OUT, catsIn:CATS_IN}, cfg().fin || {}) }
+function fcfg(){ return Object.assign({limits:{}, cartao:0, catsOut:CATS_OUT, catsIn:CATS_IN, colors:{}}, cfg().fin || {}) }
+// marca-texto das categorias, nos tons do planner
+var HL = [['#F4C6D0','rosa'],['#F6D9C4','pêssego'],['#F2E4B8','manteiga'],['#D6E4CF','sálvia'],['#D2DFEA','azul'],['#E2D6EC','lavanda'],['#E9CFE0','lilás'],['#EBD5C9','café com leite'],['#DCE8E2','menta'],['#F0D0D6','rosé'],['#E4DADC','névoa']];
+function catColor(c){ var f = fcfg(); if(f.colors && f.colors[c]) return f.colors[c];
+  var l = f.catsOut.concat(f.catsIn.filter(function(x){ return f.catsOut.indexOf(x) < 0 })), i = l.indexOf(c);
+  if(i < 0){ i = 0; for(var k = 0; k < (c || '').length; k++) i = (i * 31 + c.charCodeAt(k)) % 997 }
+  return HL[i % HL.length][0] }
+function hlCat(c, cls){ return c ? '<span class="mk' + (cls ? ' ' + cls : '') + '" style="--h:' + catColor(c) + '">' + esc(c) + '</span>' : '' }
 function brl(v){ return (v < 0 ? '- ' : '') + 'R$ ' + Math.abs(v || 0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}) }
 function parseBRL(s){ s = String(s || '').replace(/[^\d,.-]/g, ''); if(s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var n = parseFloat(s); return isFinite(n) ? Math.round(n * 100) / 100 : NaN }
 function fmtIn(v){ return v ? String(v.toFixed(2)).replace('.', ',') : '' }
@@ -28,7 +35,7 @@ function finMiniHtml(){
   return '<h2 class="pn-t">finanças do mês<a class="btn sm" href="#financas">Abrir</a></h2>' +
     '<div class="fin-big">' + brl(s.left) + '</div><p class="small muted" style="margin:2px 0 10px">' + (s.inn || s.out ? 'sobrou de ' + brl(s.inn) + ' que entrou em ' + MESES[+mo.slice(5) - 1] : 'Registre seus gastos e entradas em Finanças.') + '</p>' +
     (top ? '<div class="bar' + (top.p >= 1 ? ' over' : top.p >= .8 ? ' warn' : '') + '"><i style="width:' + Math.min(100, top.p * 100) + '%"></i></div><p class="small muted" style="margin:6px 0 0">' + esc(top.c) + ': ' + Math.round(top.p * 100) + '% do limite</p>' : '') +
-    '<div class="row" style="margin-top:12px"><button class="btn sm" data-act="movNew" data-k="out">' + ic('plus') + 'Gasto</button><button class="btn sm" data-act="movNew" data-k="in">' + ic('plus') + 'Entrada</button></div>';
+    finMiniNotes() + '<div class="row" style="margin-top:12px"><button class="btn sm" data-act="movNew" data-k="out">' + ic('plus') + 'Gasto</button><button class="btn sm" data-act="movNew" data-k="in">' + ic('plus') + 'Entrada</button></div>';
 }
 
 function finTip(mo, s){
@@ -51,25 +58,25 @@ function renderFinancas(v){
   var cats = {}; ms.forEach(function(m){ cats[m.cat] = 1 });
   var list = ms.filter(function(m){ return !FIN.cat || m.cat === FIN.cat });
   var rows = list.length ? '<div class="tbl"><div class="tr th"><span>Dia</span><span>Descrição</span><span class="hide-s">Categoria</span><span class="hide-s">Forma</span><span class="num">Valor</span></div>' + list.map(function(m){
-    return '<button class="tr" data-act="movEdit" data-id="' + esc(m.id) + '"><span>' + fmtD(m.date, {short:1}) + '</span><span class="tt">' + esc(m.desc || m.cat) + '</span><span class="hide-s muted">' + esc(m.cat || '') + '</span><span class="hide-s muted">' + esc(m.kind === 'in' ? 'entrada' : m.forma === 'Cartão dos pais' ? 'cartão' : m.forma || '') + '</span><span class="num ' + (m.kind === 'in' ? 'pos' : '') + '">' + (m.kind === 'in' ? '+ ' : '- ') + brl(m.val) + '</span></button>' }).join('') + '</div>'
+    return '<button class="tr" data-act="movEdit" data-id="' + esc(m.id) + '"><span>' + fmtD(m.date, {short:1}) + '</span><span class="tt">' + esc(m.desc || m.cat) + (m.desc ? hlCat(m.cat, 'show-s') : '') + '</span><span class="hide-s">' + hlCat(m.cat) + '</span><span class="hide-s muted">' + esc(m.kind === 'in' ? 'entrada' : m.forma === 'Cartão dos pais' ? 'cartão' : m.forma || '') + '</span><span class="num ' + (m.kind === 'in' ? 'pos' : '') + '">' + (m.kind === 'in' ? '+ ' : '- ') + brl(m.val) + '</span></button>' }).join('') + '</div>'
     : '<p class="empty">' + (ms.length ? 'Nada nesta categoria.' : 'Nenhum movimento em ' + moLabel(mo) + '. Toque em "Gasto" ou "Entrada".') + '</p>';
-  var chips = Object.keys(cats).length > 1 ? '<div class="row" style="gap:6px;margin-bottom:10px"><button class="chip' + (!FIN.cat ? ' on' : '') + '" data-act="finCat" data-c="">Tudo</button>' + Object.keys(cats).map(function(c){ return '<button class="chip' + (FIN.cat === c ? ' on' : '') + '" data-act="finCat" data-c="' + esc(c) + '">' + esc(c) + '</button>' }).join('') + '</div>' : '';
+  var chips = Object.keys(cats).length > 1 ? '<div class="row" style="gap:6px;margin-bottom:10px"><button class="chip' + (!FIN.cat ? ' on' : '') + '" data-act="finCat" data-c="">Tudo</button>' + Object.keys(cats).map(function(c){ return '<button class="chip cchip' + (FIN.cat === c ? ' on' : '') + '" style="--h:' + catColor(c) + '" data-act="finCat" data-c="' + esc(c) + '">' + esc(c) + '</button>' }).join('') + '</div>' : '';
   var limKeys = f.catsOut.filter(function(c){ return f.limits[c] > 0 });
   var lim = limKeys.length ? limKeys.map(function(c){ var u = s.byCat[c] || 0, p = u / f.limits[c];
-    return '<div class="lim"><div class="row" style="justify-content:space-between"><span>' + esc(c) + '</span><span class="small ' + (p >= 1 ? 'late' : 'muted') + '">' + brl(u) + ' de ' + brl(f.limits[c]) + '</span></div><div class="bar' + (p >= 1 ? ' over' : p >= .8 ? ' warn' : '') + '"><i style="width:' + Math.min(100, p * 100) + '%"></i></div>' + (p >= .8 && p < 1 ? '<p class="small" style="margin:2px 0 0;color:var(--warn)">Quase no limite: faltam ' + brl(f.limits[c] - u) + '</p>' : '') + '</div>' }).join('')
+    return '<div class="lim" style="--h:' + catColor(c) + '"><div class="row" style="justify-content:space-between">' + hlCat(c) + '<span class="small ' + (p >= 1 ? 'late' : 'muted') + '">' + brl(u) + ' de ' + brl(f.limits[c]) + '</span></div><div class="bar' + (p >= 1 ? ' over' : p >= .8 ? ' warn' : '') + '"><i style="width:' + Math.min(100, p * 100) + '%"></i></div>' + (p >= .8 && p < 1 ? '<p class="small" style="margin:2px 0 0;color:var(--warn)">Quase no limite: faltam ' + brl(f.limits[c] - u) + '</p>' : '') + '</div>' }).join('')
     : '<p class="empty">Defina quanto quer gastar no máximo por categoria. Aviso quando chegar perto.</p>';
   var metas = all('meta').sort(function(a, b){ return (a.ord || 0) - (b.ord || 0) });
   var mh = metas.length ? metas.map(function(m){ var p = Math.min(1, (m.saved || 0) / m.alvo);
-    return '<button class="meta" data-act="metaEdit" data-id="' + esc(m.id) + '"><div class="row" style="justify-content:space-between"><b>' + esc(m.name) + '</b><span class="small muted">' + Math.round(p * 100) + '%</span></div><div class="bar"><i style="width:' + p * 100 + '%"></i></div><span class="small muted">' + brl(m.saved || 0) + ' de ' + brl(m.alvo) + (m.prazo ? ' · até ' + MESES[+m.prazo.slice(5, 7) - 1] + ' de ' + m.prazo.slice(0, 4) : '') + '</span></button>' }).join('') : '<p class="empty">Viagem, CNH, um perfume… crie uma meta e acompanhe quanto já guardou.</p>';
+    return '<button class="meta" data-act="metaEdit" data-id="' + esc(m.id) + '"><div class="row" style="justify-content:space-between"><b>' + esc(m.name) + '</b><span class="small muted">' + Math.round(p * 100) + '%</span></div><div class="bar"><i style="width:' + p * 100 + '%"></i></div><span class="small muted">' + brl(m.saved || 0) + ' de ' + brl(m.alvo) + (m.prazo ? ' · até ' + MESES[+m.prazo.slice(5, 7) - 1] + ' de ' + m.prazo.slice(0, 4) : '') + (m.mensal ? ' · ' + brl(m.mensal) + ' por mês' : '') + '</span></button>' }).join('') : '<p class="empty">Viagem, CNH, um perfume… crie uma meta e acompanhe quanto já guardou.</p>';
   var wish = all('wish').filter(function(w){ return !w.bought }).sort(function(a, b){ return (a.upd || 0) - (b.upd || 0) });
   var wh = wish.length ? '<div class="pn-list">' + wish.map(function(w){ return '<button class="pn-ev" data-act="wishEdit" data-id="' + esc(w.id) + '"><span class="grow">' + esc(w.name) + (w.store ? ' <small>' + esc(w.store) + '</small>' : '') + '</span><span class="muted">' + (w.price ? brl(w.price) : '') + '</span></button>' }).join('') + '</div>' : '<p class="empty">Coloque aqui o que você quer comprar e pense uns dias antes.</p>';
   var tip = finTip(mo, s);
   var isNow = mo === today().slice(0, 7);
   v.innerHTML = '<div class="fin">' +
-    '<div class="row fin-nav"><button class="btn ic" data-act="finMo" data-n="-1" aria-label="Mês anterior">' + ic('left') + '</button><h2 class="pn-t" style="margin:0;min-width:180px;text-align:center">' + moLabel(mo) + '</h2><button class="btn ic" data-act="finMo" data-n="1" aria-label="Próximo mês">' + ic('right') + '</button>' + (isNow ? '' : '<button class="btn sm ghost" data-act="finMo" data-n="0">Este mês</button>') + '<span class="grow"></span><button class="btn pri" data-act="movNew" data-k="out">' + ic('plus') + 'Gasto</button><button class="btn" data-act="movNew" data-k="in">' + ic('plus') + 'Entrada</button></div>' +
-    '<div class="fin-sum"><div class="pn-card hl"><span class="lab">sobrou</span><b>' + brl(s.left) + '</b></div><div class="pn-card"><span class="lab">entrou</span><b>' + brl(s.inn) + '</b></div><div class="pn-card"><span class="lab">saiu</span><b>' + brl(s.out) + '</b><small class="muted">Pix, débito e dinheiro</small></div>' +
+    '<div class="row fin-nav"><button class="btn ic" data-act="finMo" data-n="-1" aria-label="Mês anterior">' + ic('left') + '</button><h2 class="pn-t" style="margin:0;min-width:180px;text-align:center">' + moLabel(mo) + '</h2><button class="btn ic" data-act="finMo" data-n="1" aria-label="Próximo mês">' + ic('right') + '</button>' + (isNow ? '' : '<button class="btn sm ghost" data-act="finMo" data-n="0">Este mês</button>') + '<button class="btn sm" data-act="finRetro" data-m="' + mo + '">' + ic('star') + (isNow ? 'Resumo até agora' : 'Retrospectiva') + '</button><span class="grow"></span><button class="btn pri" data-act="movNew" data-k="out">' + ic('plus') + 'Gasto</button><button class="btn" data-act="movNew" data-k="in">' + ic('plus') + 'Entrada</button></div>' +
+    finBanners(mo) + '<div class="fin-sum"><div class="pn-card hl"><span class="lab">sobrou</span><b>' + brl(s.left) + '</b></div><div class="pn-card"><span class="lab">entrou</span><b>' + brl(s.inn) + '</b></div><div class="pn-card"><span class="lab">saiu</span><b>' + brl(s.out) + '</b><small class="muted">Pix, débito e dinheiro</small></div>' +
       '<div class="pn-card"><span class="lab">cartão dos pais</span><b>' + brl(s.card) + '</b><small class="muted">' + (f.cartao ? 'de ' + brl(f.cartao) + ' por mês · não sai do seu dinheiro' : 'não sai do seu dinheiro') + '</small></div></div>' +
-    '<div class="fin-g"><section class="pn-card"><h2 class="pn-t">movimentos</h2>' + chips + rows + '</section>' +
+    '<div class="fin-g"><section class="pn-card"><h2 class="pn-t">movimentos<button class="btn sm" data-act="catColors">' + ic('tag') + 'Cores</button></h2>' + chips + rows + '</section>' +
       '<div class="fin-side"><section class="pn-card"><h2 class="pn-t">limites<button class="btn sm" data-act="limEdit">' + ic('edit') + 'Editar</button></h2>' + lim + '</section>' +
       '<section class="pn-card tip"><h2 class="pn-t">dica da semana</h2><p><span class="tag ' + tip[0] + '">' + tip[0] + '</span> ' + esc(tip[1]) + '</p></section></div></div>' +
     '<div class="pn-2"><section class="pn-card"><h2 class="pn-t">metas<button class="btn sm" data-act="metaEdit">' + ic('plus') + 'Meta</button></h2>' + mh + '</section>' +
@@ -118,12 +125,12 @@ ACT.metaEdit = function(b){
     (isNew ? '' : '<div class="row" style="flex-wrap:nowrap"><input name="add" inputmode="decimal" placeholder="Quanto guardou agora? (R$)"><button type="button" class="btn pri" data-x="add">' + ic('plus') + 'Guardar</button></div><hr class="sep">') +
     '<label class="f">Nome<input name="name" value="' + esc(m.name) + '" placeholder="Ex.: Viagem para Portugal" required></label>' +
     '<div class="f2"><label class="f">Quanto precisa (R$)<input name="alvo" inputmode="decimal" value="' + fmtIn(m.alvo) + '" required></label><label class="f">Já guardou (R$)<input name="saved" inputmode="decimal" value="' + fmtIn(m.saved) + '"></label></div>' +
-    '<label class="f">Prazo (opcional)<input type="month" name="prazo" value="' + esc((m.prazo || '').slice(0, 7)) + '"></label>' +
+    '<div class="f2"><label class="f">Guardar todo mês (R$, opcional)<input name="mensal" inputmode="decimal" value="' + fmtIn(m.mensal) + '" placeholder="Ex.: 50,00"></label><label class="f">Prazo (opcional)<input type="month" name="prazo" value="' + esc((m.prazo || '').slice(0, 7)) + '"></label></div><p class="small muted" style="margin:-4px 0 8px">Com o valor mensal, todo começo de mês aparece um lembrete para guardar.</p>' +
     '<div class="acts">' + (isNew ? '' : '<button type="button" class="btn dng" data-x="del">' + ic('trash') + 'Excluir</button><span class="grow"></span>') + '<button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn pri">Salvar</button></div></form>');
-  var ad = md.querySelector('[data-x=add]'); if(ad) ad.onclick = function(){ var v = parseBRL(fv(md, 'add')); if(!(v > 0)) return; m.saved = Math.round(((m.saved || 0) + v) * 100) / 100; tx('Guardado na meta', function(){ put('meta', m) }); closeModal(md.parentNode); if(m.saved >= m.alvo) toast('Meta "' + m.name + '" completa. Parabéns!') };
+  var ad = md.querySelector('[data-x=add]'); if(ad) ad.onclick = function(){ var v = parseBRL(fv(md, 'add')); if(!(v > 0)) return; m.saved = Math.round(((m.saved || 0) + v) * 100) / 100; metaLog(m, v); tx('Guardado na meta', function(){ put('meta', m) }); closeModal(md.parentNode); if(m.saved >= m.alvo) toast('Meta "' + m.name + '" completa. Parabéns!') };
   var dl = md.querySelector('[data-x=del]'); if(dl) dl.onclick = function(){ closeModal(md.parentNode); tx('Meta excluída', function(){ del('meta', m.id) }) };
   md.querySelector('form').onsubmit = function(e){ e.preventDefault(); var a = parseBRL(fv(md, 'alvo')); if(!(a > 0)){ toast('Coloque quanto precisa'); return }
-    m.name = fv(md, 'name'); m.alvo = a; m.saved = parseBRL(fv(md, 'saved')) || 0; var pz = fv(md, 'prazo'); m.prazo = pz ? pz + '-01' : null; tx('Meta salva', function(){ put('meta', m) }); closeModal(md.parentNode) };
+    m.name = fv(md, 'name'); m.alvo = a; m.saved = parseBRL(fv(md, 'saved')) || 0; var ms2 = parseBRL(fv(md, 'mensal')); m.mensal = ms2 > 0 ? ms2 : 0; var pz = fv(md, 'prazo'); m.prazo = pz ? pz + '-01' : null; tx('Meta salva', function(){ put('meta', m) }); closeModal(md.parentNode) };
 };
 
 ACT.wishEdit = function(b){
@@ -138,3 +145,69 @@ ACT.wishEdit = function(b){
   var by = md.querySelector('[data-x=buy]'); if(by) by.onclick = function(){ closeModal(md.parentNode); w.bought = today(); tx('Marcado como comprado', function(){ put('wish', w) }, true); movModal({kind:'out', val:w.price, desc:w.name, cat:'Compras online'}) };
   md.querySelector('form').onsubmit = function(e){ e.preventDefault(); w.name = fv(md, 'name'); w.price = parseBRL(fv(md, 'price')) || 0; w.store = fv(md, 'store'); w.link = fv(md, 'link'); tx('Desejo salvo', function(){ put('wish', w) }); closeModal(md.parentNode) };
 };
+
+// ===== lembrete mensal das metas =====
+function metaLog(m, v){ m.log = (m.log || []).concat([{d:today(), v:v}]) }
+function metasDue(){ var mo = today().slice(0, 7); return all('meta').filter(function(m){ return m.mensal > 0 && (m.saved || 0) < m.alvo && !(m.pg && m.pg[mo]) }).sort(function(a, b){ return (a.ord || 0) - (b.ord || 0) }) }
+function retroMo(){ var t = today(), d = +t.slice(8, 10), mo = t.slice(0, 7), last = new Date(+mo.slice(0, 4), +mo.slice(5, 7), 0).getDate();
+  if(d <= 7) return {mo:moAdd(mo, -1), end:true}; if(d >= last - 1) return {mo:mo, end:false}; return null }
+function finBanners(mo){
+  var h = '', due = metasDue(), r = retroMo();
+  if(due.length) h += '<section class="pn-card fin-note"><span class="lab">lembrete de ' + MESES[+today().slice(5, 7) - 1] + '</span>' + due.map(function(m){ var v = Math.min(m.mensal, m.alvo - (m.saved || 0));
+    return '<div class="row fin-due"><span class="grow">Guardar <b>' + brl(v) + '</b> para <b>' + esc(m.name) + '</b></span><button class="btn sm pri" data-act="metaPaid" data-id="' + esc(m.id) + '">' + ic('check') + 'Guardei</button><button class="btn sm ghost" data-act="metaSkip" data-id="' + esc(m.id) + '">Pular este mês</button></div>' }).join('') + '</section>';
+  if(r) h += '<button class="pn-card fin-note retro-b" data-act="finRetro" data-m="' + r.mo + '"><span class="lab">' + (r.end ? 'retrospectiva pronta' : 'o mês está acabando') + '</span><span>' + (r.end ? 'Veja como foi ' + moLabel(r.mo) : 'Veja o resumo de ' + moLabel(r.mo) + ' até agora') + '</span>' + ic('right') + '</button>';
+  return h;
+}
+function finMiniNotes(){ var due = metasDue(), r = retroMo(), h = '';
+  if(due.length) h += '<a class="fin-mn" href="#financas">' + ic('bell') + '<span>Guardar ' + brl(Math.min(due[0].mensal, due[0].alvo - (due[0].saved || 0))) + ' para ' + esc(due[0].name) + (due.length > 1 ? ' e mais ' + (due.length - 1) : '') + '</span></a>';
+  if(r) h += '<button class="fin-mn" data-act="finRetro" data-m="' + r.mo + '">' + ic('star') + '<span>' + (r.end ? 'Retrospectiva de ' + MESES[+r.mo.slice(5, 7) - 1] : 'Resumo do mês') + '</span></button>';
+  return h }
+function metaMark(id, how){ var m = clone(get('meta', id)); if(!m) return; var mo = today().slice(0, 7), v = Math.min(m.mensal, m.alvo - (m.saved || 0));
+  m.pg = Object.assign({}, m.pg || {}); m.pg[mo] = how;
+  if(how === 'ok'){ m.saved = Math.round(((m.saved || 0) + v) * 100) / 100; metaLog(m, v) }
+  tx(how === 'ok' ? 'Guardado ' + brl(v) + ' em "' + m.name + '"' : 'Lembrete pulado este mês', function(){ put('meta', m) });
+  if(how === 'ok' && m.saved >= m.alvo) toast('Meta "' + m.name + '" completa. Parabéns!') }
+ACT.metaPaid = function(b){ metaMark(b.dataset.id, 'ok') };
+ACT.metaSkip = function(b){ metaMark(b.dataset.id, 'skip') };
+
+// ===== cores das categorias =====
+ACT.catColors = function(){
+  var f = fcfg(), cols = Object.assign({}, f.colors), list = f.catsOut.concat(f.catsIn.filter(function(x){ return f.catsOut.indexOf(x) < 0 }));
+  all('mov').forEach(function(m){ if(m.cat && list.indexOf(m.cat) < 0) list.push(m.cat) });
+  var row = function(c){ var cur = cols[c] || catColor(c); return '<div class="ccrow" data-c="' + esc(c) + '">' + hlCat(c) + '<span class="grow"></span>' + HL.map(function(h){ return '<button type="button" class="sw' + (h[0] === cur ? ' on' : '') + '" style="background:' + h[0] + '" data-v="' + h[0] + '" aria-label="' + h[1] + '"></button>' }).join('') + '</div>' };
+  var md = modal('<h2>Cores das categorias</h2><p class="small muted" style="margin-top:-6px">Cada categoria aparece grifada com a sua cor na tabela.</p><div class="ccl">' + list.map(row).join('') + '</div><div class="acts"><button type="button" class="btn ghost" data-close>Cancelar</button><button type="button" class="btn pri" data-x="ok">Salvar</button></div>', {wide:true});
+  $$('.ccrow', md).forEach(function(r){ var c = r.dataset.c; $$('.sw', r).forEach(function(b){ b.onclick = function(){ cols[c] = b.dataset.v; $$('.sw', r).forEach(function(x){ x.classList.toggle('on', x === b) }); r.querySelector('.mk').style.setProperty('--h', b.dataset.v) } }) });
+  md.querySelector('[data-x=ok]').onclick = function(){ setCfg({fin:Object.assign({}, fcfg(), {colors:cols})}, 'Cores salvas'); closeModal(md.parentNode) };
+};
+
+// ===== retrospectiva do mês =====
+function finRetroHtml(mo){
+  var s = finSum(mo), pm = moAdd(mo, -1), p = finSum(pm), ms = movsOf(mo), outs = ms.filter(function(m){ return m.kind === 'out' }), f = fcfg();
+  var now = mo === today().slice(0, 7), name = MESES[+mo.slice(5, 7) - 1], pname = MESES[+pm.slice(5, 7) - 1];
+  var head = '<span class="lab">' + (now ? 'resumo até agora' : 'retrospectiva') + '</span><h2 style="margin-top:4px">' + esc(name.charAt(0).toUpperCase() + name.slice(1)) + ' ' + mo.slice(0, 4) + '</h2>';
+  if(!ms.length) return head + '<p class="empty">Nenhum movimento registrado neste mês.</p>';
+  var tot = outs.reduce(function(a, m){ return a + m.val }, 0);
+  var cats = Object.keys(s.byCat).sort(function(a, b){ return s.byCat[b] - s.byCat[a] });
+  var big = outs.slice().sort(function(a, b){ return b.val - a.val })[0];
+  var days = now ? +today().slice(8, 10) : new Date(+mo.slice(0, 4), +mo.slice(5, 7), 0).getDate();
+  var cmp = '';
+  if(p.out + p.card > 0){ var d = (s.out + s.card) / (p.out + p.card) - 1; cmp = Math.abs(d) < .03 ? 'Você gastou quase o mesmo que em ' + pname + '.' : 'Você gastou ' + Math.round(Math.abs(d) * 100) + '% ' + (d < 0 ? 'menos' : 'mais') + ' que em ' + pname + '.' }
+  var lk = Object.keys(f.limits).filter(function(c){ return f.limits[c] > 0 }), over = lk.filter(function(c){ return (s.byCat[c] || 0) > f.limits[c] });
+  var saved = 0, mt = all('meta').map(function(m){ var v = (m.log || []).filter(function(l){ return l.d.slice(0, 7) === mo }).reduce(function(a, l){ return a + l.v }, 0); saved += v; return {m:m, v:v} });
+  var formas = {}; outs.forEach(function(m){ var k = m.forma || 'Pix'; formas[k] = (formas[k] || 0) + m.val });
+  var msg = s.left > 0 ? (saved > 0 ? 'Sobrou dinheiro e você ainda guardou para as suas metas. Mês caprichado.' : 'Fechou no azul. Que tal separar uma parte para uma meta?') : 'Saiu mais do que entrou. Sem drama: o próximo mês é uma página nova.';
+  return head +
+    '<div class="rt-sum"><div><span class="lab">entrou</span><b>' + brl(s.inn) + '</b></div><div><span class="lab">saiu</span><b>' + brl(s.out) + '</b></div><div class="rt-hl"><span class="lab">sobrou</span><b>' + brl(s.left) + '</b></div>' + (s.card ? '<div><span class="lab">cartão dos pais</span><b>' + brl(s.card) + '</b></div>' : '') + '</div>' +
+    (cmp ? '<p>' + cmp + '</p>' : '') +
+    (cats.length ? '<h3 class="rt-h">para onde foi o dinheiro</h3>' + cats.map(function(c){ var v = s.byCat[c], pc = tot ? v / tot : 0; return '<div class="rt-bar"><span class="rt-l">' + hlCat(c) + '</span><span class="rt-t"><i style="width:' + Math.max(2, pc * 100) + '%;background:' + catColor(c) + '"></i></span><span class="rt-v">' + brl(v) + ' <small class="muted">' + Math.round(pc * 100) + '%</small></span></div>' }).join('') : '') +
+    '<div class="rt-facts">' +
+      (big ? '<div><span class="lab">maior gasto</span><b>' + brl(big.val) + '</b><small class="muted">' + esc(big.desc || big.cat) + ' · ' + fmtD(big.date, {short:1}) + '</small></div>' : '') +
+      '<div><span class="lab">média por dia</span><b>' + brl(tot / days) + '</b><small class="muted">' + outs.length + ' gasto' + (outs.length === 1 ? '' : 's') + ' em ' + days + ' dias</small></div>' +
+      (lk.length ? '<div><span class="lab">limites</span><b>' + (lk.length - over.length) + ' de ' + lk.length + '</b><small class="muted">' + (over.length ? 'passou em ' + esc(over.join(', ')) : 'todos respeitados') + '</small></div>' : '') +
+      '<div><span class="lab">guardado nas metas</span><b>' + brl(saved) + '</b><small class="muted">' + mt.filter(function(x){ return x.v > 0 }).map(function(x){ return esc(x.m.name) }).join(', ') + '</small></div>' +
+    '</div>' +
+    (Object.keys(formas).length > 1 ? '<p class="small muted">Formas de pagamento: ' + Object.keys(formas).map(function(k){ return esc(k) + ' ' + brl(formas[k]) }).join(' · ') + '</p>' : '') +
+    (mt.length ? '<h3 class="rt-h">metas</h3>' + mt.map(function(x){ var pc = Math.min(1, (x.m.saved || 0) / x.m.alvo); return '<div class="rt-bar"><span class="rt-l">' + esc(x.m.name) + '</span><span class="rt-t"><i style="width:' + pc * 100 + '%"></i></span><span class="rt-v">' + Math.round(pc * 100) + '%' + (x.v ? ' <small class="muted">+' + brl(x.v) + '</small>' : '') + '</span></div>' }).join('') : '') +
+    (now ? '' : '<p class="rt-msg">' + msg + '</p>');
+}
+ACT.finRetro = function(b){ modal(finRetroHtml(b.dataset.m) + '<div class="acts"><button class="btn pri" data-close>Fechar</button></div>', {wide:true}) };

@@ -76,7 +76,7 @@ ACT.settings = function(){
     '<h3 style="font-size:18px;margin-top:8px">Organização</h3><div class="row"><button type="button" class="btn sm" data-x="cats">' + ic('tag') + 'Categorias da agenda</button><button type="button" class="btn sm" data-x="subj">' + ic('study') + 'Matérias</button></div>' +
     '<h3 style="font-size:18px;margin-top:8px">Cópia de segurança</h3><p class="small muted" style="margin:0">Seus dados ficam salvos só neste aparelho. Faça backup de vez em quando para não perder nada e para levar seus dados a outro aparelho.' + (lsGet('mps:lastBackup', null) ? ' Último backup: ' + fmtD(lsGet('mps:lastBackup'), {year:1}) + '.' : ' Você ainda não fez nenhum backup.') + ' O backup baixa um arquivo com tudo; importar junta o arquivo com o que já existe.</p><div class="row"><button type="button" class="btn sm" data-x="exp">' + ic('down') + 'Exportar backup</button><label class="btn sm" style="cursor:pointer">' + ic('up') + 'Importar backup<input type="file" accept=".json,application/json" data-x="imp" style="display:none"></label></div>' +
     gSettingsHtml() +
-    '<p class="small muted" style="margin:6px 0 0">Versão 6.4 · penteadeira e curiosidades salvas</p>' +
+    '<p class="small muted" style="margin:6px 0 0">Versão 6.5 · metas mensais, retrospectiva e cores nas finanças</p>' +
     '<div class="acts"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn pri">Salvar</button></div></form>');
   var wsv = ws; $$('[data-ws] button', md).forEach(function(b){ b.onclick = function(){ wsv = +b.dataset.v; $$('[data-ws] button', md).forEach(function(x){ x.classList.toggle('on', x === b) }) } });
   gBindSettings(md);

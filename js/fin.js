@@ -76,7 +76,7 @@ function renderFinancas(v){
     '<div class="row fin-nav"><button class="btn ic" data-act="finMo" data-n="-1" aria-label="Mês anterior">' + ic('left') + '</button><h2 class="pn-t" style="margin:0;min-width:180px;text-align:center">' + moLabel(mo) + '</h2><button class="btn ic" data-act="finMo" data-n="1" aria-label="Próximo mês">' + ic('right') + '</button>' + (isNow ? '' : '<button class="btn sm ghost" data-act="finMo" data-n="0">Este mês</button>') + '<button class="btn sm" data-act="finRetro" data-m="' + mo + '">' + ic('star') + (isNow ? 'Resumo até agora' : 'Retrospectiva') + '</button><span class="grow"></span><button class="btn pri" data-act="movNew" data-k="out">' + ic('plus') + 'Gasto</button><button class="btn" data-act="movNew" data-k="in">' + ic('plus') + 'Entrada</button></div>' +
     finBanners(mo) + '<div class="fin-sum"><div class="pn-card hl"><span class="lab">sobrou</span><b>' + brl(s.left) + '</b></div><div class="pn-card"><span class="lab">entrou</span><b>' + brl(s.inn) + '</b></div><div class="pn-card"><span class="lab">saiu</span><b>' + brl(s.out) + '</b><small class="muted">Pix, débito e dinheiro</small></div>' +
       '<div class="pn-card"><span class="lab">cartão dos pais</span><b>' + brl(s.card) + '</b><small class="muted">' + (f.cartao ? 'de ' + brl(f.cartao) + ' por mês · não sai do seu dinheiro' : 'não sai do seu dinheiro') + '</small></div></div>' +
-    '<div class="fin-g"><section class="pn-card"><h2 class="pn-t">movimentos<button class="btn sm" data-act="catColors">' + ic('tag') + 'Cores</button></h2>' + chips + rows + '</section>' +
+    '<div class="fin-g"><section class="pn-card"><h2 class="pn-t">movimentos<button class="btn sm" data-act="catColors">' + ic('tag') + 'Categorias</button></h2>' + chips + rows + '</section>' +
       '<div class="fin-side"><section class="pn-card"><h2 class="pn-t">limites<button class="btn sm" data-act="limEdit">' + ic('edit') + 'Editar</button></h2>' + lim + '</section>' +
       '<section class="pn-card tip"><h2 class="pn-t">dica da semana</h2><p><span class="tag ' + tip[0] + '">' + tip[0] + '</span> ' + esc(tip[1]) + '</p></section></div></div>' +
     '<div class="pn-2"><section class="pn-card"><h2 class="pn-t">metas<button class="btn sm" data-act="metaEdit">' + ic('plus') + 'Meta</button></h2>' + mh + '</section>' +
@@ -172,14 +172,48 @@ function metaMark(id, how){ var m = clone(get('meta', id)); if(!m) return; var m
 ACT.metaPaid = function(b){ metaMark(b.dataset.id, 'ok') };
 ACT.metaSkip = function(b){ metaMark(b.dataset.id, 'skip') };
 
-// ===== cores das categorias =====
+// ===== categorias: criar, renomear, excluir e escolher a cor =====
 ACT.catColors = function(){
-  var f = fcfg(), cols = Object.assign({}, f.colors), list = f.catsOut.concat(f.catsIn.filter(function(x){ return f.catsOut.indexOf(x) < 0 }));
-  all('mov').forEach(function(m){ if(m.cat && list.indexOf(m.cat) < 0) list.push(m.cat) });
-  var row = function(c){ var cur = cols[c] || catColor(c); return '<div class="ccrow" data-c="' + esc(c) + '">' + hlCat(c) + '<span class="grow"></span>' + HL.map(function(h){ return '<button type="button" class="sw' + (h[0] === cur ? ' on' : '') + '" style="background:' + h[0] + '" data-v="' + h[0] + '" aria-label="' + h[1] + '"></button>' }).join('') + '</div>' };
-  var md = modal('<h2>Cores das categorias</h2><p class="small muted" style="margin-top:-6px">Cada categoria aparece grifada com a sua cor na tabela.</p><div class="ccl">' + list.map(row).join('') + '</div><div class="acts"><button type="button" class="btn ghost" data-close>Cancelar</button><button type="button" class="btn pri" data-x="ok">Salvar</button></div>', {wide:true});
-  $$('.ccrow', md).forEach(function(r){ var c = r.dataset.c; $$('.sw', r).forEach(function(b){ b.onclick = function(){ cols[c] = b.dataset.v; $$('.sw', r).forEach(function(x){ x.classList.toggle('on', x === b) }); r.querySelector('.mk').style.setProperty('--h', b.dataset.v) } }) });
-  md.querySelector('[data-x=ok]').onclick = function(){ setCfg({fin:Object.assign({}, fcfg(), {colors:cols})}, 'Cores salvas'); closeModal(md.parentNode) };
+  var f = fcfg(), used = {};
+  all('mov').forEach(function(m){ if(m.cat) used[(m.kind === 'in' ? 'in:' : 'out:') + m.cat] = (used[(m.kind === 'in' ? 'in:' : 'out:') + m.cat] || 0) + 1 });
+  var mk = function(k, c){ return {k:k, orig:c, name:c, color:(f.colors || {})[c] || catColor(c), del:false} };
+  var L = f.catsOut.map(function(c){ return mk('out', c) }).concat(f.catsIn.map(function(c){ return mk('in', c) }));
+  Object.keys(used).forEach(function(key){ var k = key.slice(0, key.indexOf(':')), c = key.slice(key.indexOf(':') + 1); if(!L.some(function(x){ return x.k === k && x.orig === c })) L.push(mk(k, c)) });
+  var md = modal('<h2>Categorias</h2><p class="small muted" style="margin-top:-6px">Mude o nome, a cor ou exclua. Ao renomear, os movimentos antigos mudam junto; ao excluir, eles vão para "Outros".</p><div data-list></div><div class="acts"><button type="button" class="btn ghost" data-close>Cancelar</button><button type="button" class="btn pri" data-x="ok">Salvar</button></div>', {wide:true});
+  var box = md.querySelector('[data-list]');
+  var rowH = function(x, i){ var n = used[x.k + ':' + x.orig] || 0, fixed = x.orig === 'Outros';
+    return '<div class="ccrow' + (x.del ? ' del' : '') + '" data-i="' + i + '"><span class="ccdot" style="background:' + x.color + '"></span><input class="ccname" data-n value="' + esc(x.name) + '" maxlength="30"' + (x.del ? ' disabled' : '') + (fixed ? ' readonly title="Outros sempre existe"' : '') + '>' +
+      '<span class="small muted ccn">' + (n ? n + ' mov.' : '') + '</span>' +
+      (x.del ? '<button type="button" class="btn sm ghost" data-undo>Desfazer</button>' : '<span class="ccsw">' + HL.map(function(h){ return '<button type="button" class="sw' + (h[0] === x.color ? ' on' : '') + '" style="background:' + h[0] + '" data-v="' + h[0] + '" aria-label="' + h[1] + '"></button>' }).join('') + '</span>' + (fixed ? '<span class="ccx"></span>' : '<button type="button" class="btn ic sm ccx" data-del aria-label="Excluir">' + ic('trash') + '</button>')) + '</div>' };
+  var draw = function(){ box.innerHTML = [['out', 'Gastos'], ['in', 'Entradas']].map(function(g){
+    return '<h3 class="rt-h">' + g[1].toLowerCase() + '</h3><div class="ccl">' + L.map(function(x, i){ return x.k === g[0] ? rowH(x, i) : '' }).join('') + '</div><div class="row ccadd"><input data-new="' + g[0] + '" placeholder="Nova categoria de ' + (g[0] === 'in' ? 'entrada' : 'gasto') + '" maxlength="30"><button type="button" class="btn sm" data-add="' + g[0] + '">' + ic('plus') + 'Adicionar</button></div>' }).join('');
+    $$('.ccrow', box).forEach(function(r){ var x = L[+r.dataset.i];
+      r.querySelector('[data-n]').oninput = function(e){ x.name = e.target.value };
+      $$('.sw', r).forEach(function(b){ b.onclick = function(){ x.color = b.dataset.v; $$('.sw', r).forEach(function(y){ y.classList.toggle('on', y === b) }); r.querySelector('.ccdot').style.background = x.color } });
+      var d = r.querySelector('[data-del]'); if(d) d.onclick = function(){ if(x.orig == null) L.splice(+r.dataset.i, 1); else x.del = true; draw() };
+      var u = r.querySelector('[data-undo]'); if(u) u.onclick = function(){ x.del = false; draw() } });
+    $$('[data-add]', box).forEach(function(b){ var inp = box.querySelector('[data-new="' + b.dataset.add + '"]');
+      var go = function(){ var v = inp.value.trim(); if(!v) return; if(L.some(function(x){ return x.k === b.dataset.add && !x.del && x.name.trim().toLowerCase() === v.toLowerCase() })){ toast('Essa categoria já existe'); return }
+        var n = L.filter(function(x){ return x.k === b.dataset.add }).length, c = {k:b.dataset.add, orig:null, name:v, color:HL[(L.length) % HL.length][0], del:false};
+        var oi = -1; L.forEach(function(x, i){ if(x.k === b.dataset.add && x.orig === 'Outros') oi = i });
+        if(oi >= 0) L.splice(oi, 0, c); else L.push(c); draw(); var ni = box.querySelector('[data-new="' + b.dataset.add + '"]'); if(ni) ni.focus() };
+      b.onclick = go; inp.onkeydown = function(e){ if(e.key === 'Enter'){ e.preventDefault(); go() } } }) };
+  draw();
+  md.querySelector('[data-x=ok]').onclick = function(){
+    var bad = '', seen = {};
+    L.forEach(function(x){ if(x.del) return; x.name = x.name.trim(); if(!x.name) bad = 'Toda categoria precisa de um nome'; var key = x.k + ':' + x.name.toLowerCase(); if(seen[key]) bad = 'Tem duas categorias "' + x.name + '"'; seen[key] = 1 });
+    if(bad){ toast(bad); return }
+    var nf = clone(fcfg()), cols = {}, lim = {}, ren = {};
+    ['out', 'in'].forEach(function(k){ var l = L.filter(function(x){ return x.k === k && !x.del }).map(function(x){ return x.name }); if(l.indexOf('Outros') < 0) l.push('Outros'); nf[k === 'in' ? 'catsIn' : 'catsOut'] = l });
+    L.forEach(function(x){ if(x.orig != null) ren[x.k + ':' + x.orig] = x.del ? 'Outros' : x.name; if(!x.del) cols[x.name] = x.color;
+      if(x.k === 'out' && !x.del && x.orig != null && nf.limits[x.orig] > 0) lim[x.name] = nf.limits[x.orig] });
+    nf.colors = cols; nf.limits = lim;
+    var ch = all('mov').filter(function(m){ var to = ren[(m.kind === 'in' ? 'in:' : 'out:') + m.cat]; return to && to !== m.cat });
+    tx('Categorias salvas', function(){
+      ch.forEach(function(m){ var o = clone(m); o.cat = ren[(m.kind === 'in' ? 'in:' : 'out:') + m.cat]; put('mov', o) });
+      put('cfg', Object.assign({}, cfg(), {fin:nf, id:'main'})) });
+    if(FIN.cat && !nf.catsOut.concat(nf.catsIn).some(function(c){ return c === FIN.cat })) FIN.cat = '';
+    closeModal(md.parentNode) };
 };
 
 // ===== retrospectiva do mês =====

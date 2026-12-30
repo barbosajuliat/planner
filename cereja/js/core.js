@@ -3,7 +3,7 @@ var $ = function(s, r){ return (r || document).querySelector(s) }, $$ = function
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] }) }
 function norm(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim() }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }
-function num(v){ if(v == null || String(v).trim() === '') return null; var s = String(v).trim(); if(s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var n = +s; return isFinite(n) && n >= 0 ? n : null }
+function num(v){ if(v == null || String(v).trim() === '') return null; var s = String(v).trim(); if(s.indexOf(',') >= 0 || /^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); var n = +s; return isFinite(n) && n >= 0 ? n : null }
 function fmt(n, d){ return n == null ? '–' : (+n).toLocaleString('pt-BR', {maximumFractionDigits:d || 0}) }
 function inp(n){ return n == null ? '' : String(Math.round(n * 100) / 100).replace('.', ',') }
 function ymd(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) }
@@ -15,6 +15,7 @@ function dName(s){ return s === today() ? 'Hoje' : s === addD(today(), -1) ? 'On
 function isDate(s){ return /^\d{4}-\d\d-\d\d$/.test(s || '') }
 
 var IC = {
+  fast:'<path d="M13 3 5 14h6l-1 7 8-11h-6Z"/>',
   hoje:'<path d="M12 21c-4.500 0-7-3-7-6.500C5 11 7.500 9.500 12 11c4.500-1.500 7 0 7 3.500S16.500 21 12 21Z"/><path d="M12 11c0-4 1.500-6.500 5-8"/>',
   evol:'<path d="M4 20h16M6 16v-4M12 16V6M18 16v-7"/>', plus:'<path d="M12 5v14M5 12h14"/>',
   rec:'<path d="M5 10h14l-1 8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2ZM3 10h18M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',
@@ -27,7 +28,8 @@ var IC = {
 function ic(n, on){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"' + (on ? ' style="fill:currentColor"' : '') + '>' + IC[n] + '</svg>' }
 
 var MEALS = [['cafe','Café da manhã'],['almoco','Almoço'],['lanche','Lanche'],['jantar','Jantar']];
-function mealName(m){ return (MEALS.filter(function(x){ return x[0] === m })[0] || MEALS[0])[1] }
+var ALLM = [['dia','Dia todo']].concat(MEALS); // 'dia': total lançado de uma vez, sem separar por refeição
+function mealName(m){ return (ALLM.filter(function(x){ return x[0] === m })[0] || MEALS[0])[1] }
 function mealNow(){ var h = new Date().getHours(); return h >= 4 && h < 11 ? 'cafe' : h >= 11 && h < 15 ? 'almoco' : h >= 15 && h < 18 ? 'lanche' : 'jantar' }
 
 // nutrientes por 100 g: k kcal, p proteína, c carboidrato, f gordura, fi fibra, su açúcar (g), na sódio (mg)
@@ -79,7 +81,7 @@ function search(q){
 }
 function recents(){ return Object.keys(DB.use).sort(function(a, b){ return DB.use[b].t - DB.use[a].t }).map(food).filter(Boolean).slice(0, 40) }
 function used(id, g, l, q){ var u = DB.use[id] || {c:0}; DB.use[id] = {c:u.c + 1, t:Date.now(), g:g, l:l, q:q} }
-function qtyText(i){ var u = i.liq ? ' ml' : ' g', g = fmt(i.g, 1) + u; if(!i.l || i.l === 'gramas' || i.l === 'ml' || /^100 /.test(i.l)) return g; return (i.q === 1 ? i.l : /^1 /.test(i.l) ? fmt(i.q, 2) + ' × ' + i.l.slice(2) : fmt(i.q, 2) + ' × ' + i.l.toLowerCase()) + ' (' + g + ')' }
+function qtyText(i){ if(i.qk) return i.n.p == null && i.n.c == null && i.n.f == null ? 'Só calorias' : [['P','p'],['C','c'],['G','f']].filter(function(m){ return i.n[m[1]] != null }).map(function(m){ return m[0] + ' ' + fmt(i.n[m[1]], 1) }).join(' · ') + ' g'; var u = i.liq ? ' ml' : ' g', g = fmt(i.g, 1) + u; if(!i.l || i.l === 'gramas' || i.l === 'ml' || /^100 /.test(i.l)) return g; return (i.q === 1 ? i.l : /^1 /.test(i.l) ? fmt(i.q, 2) + ' × ' + i.l.slice(2) : fmt(i.q, 2) + ' × ' + i.l.toLowerCase()) + ' (' + g + ')' }
 function mkItem(f, meal, g, l, q){ var n = {}; NK.forEach(function(k){ n[k] = f.n[k] == null ? null : Math.round(f.n[k] * 100) / 100 }); return {id:uid(), fid:f.id, name:f.name, meal:meal, g:g, l:l, q:q, n:n, liq:f.liq ? 1 : 0} }
 
 // ===== metas =====

@@ -10,7 +10,7 @@ function openPicker(ctx){
   var meal = !ctx.cb, s = PK.s = sheet({title:meal ? 'Adicionar' : 'Adicionar ingrediente', full:true, body:
     '<div class="gap">' + (meal ? '<div class="chips" id="pkMeals"></div>' : '') +
     '<div class="fx"><label class="srch">' + ic('find') + '<input class="in" id="pkq" type="search" placeholder="Buscar alimento" aria-label="Buscar alimento" autocomplete="off" autocorrect="off" enterkeyhint="search"></label><button class="ib btn" style="width:48px;padding:0" data-a="scan" aria-label="Ler código de barras">' + ic('code') + '</button></div>' +
-    '<div class="chips" id="pkTabs"></div><div class="rows" id="pkList" style="margin-top:-6px"></div></div>',
+    (meal ? '<button class="btn sm b w" data-a="quickKcal">' + ic('fast') + 'Lançar só o valor</button>' : '') + '<div class="chips" id="pkTabs"></div><div class="rows" id="pkList" style="margin-top:-6px"></div></div>',
     foot:meal ? '<div class="grow"><b id="pkSum" class="big" style="font-size:20px"></b><span class="s m" style="display:block" id="pkLb"></span></div><button class="btn p" data-a="close">Concluir</button>' : '', onclose:function(){ PK = null }});
   var i = $('#pkq', s.el); i.oninput = function(){ PK.q = i.value; PK.off = null; pkDraw() }; i.onkeydown = function(e){ if(e.key === 'Enter'){ i.blur() } };
   pkDraw();

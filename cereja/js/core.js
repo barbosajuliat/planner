@@ -88,14 +88,14 @@ function setGoal(g){ var t = today(); g.from = t; DB.goals = DB.goals.filter(fun
 function age(b){ var n = new Date(), d = pd(b), a = n.getFullYear() - d.getFullYear(); if(n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; return a }
 var ACTS = [[1.2,'Quase nenhuma','Sentada a maior parte do dia'],[1.375,'Leve','Exercício 1 a 3 vezes por semana'],[1.55,'Moderada','Exercício 3 a 5 vezes por semana'],[1.725,'Alta','Exercício 6 a 7 vezes por semana']];
 var AIMS = [['perder','Perder peso'],['manter','Manter o peso'],['ganhar','Ganhar massa']];
-// adultos: Mifflin-St Jeor × atividade. 14 a 18 anos: equações EER (IOM, 2005), sempre para manutenção.
+// 18 anos ou mais: Mifflin-St Jeor × atividade. 14 a 17 anos: equações EER (IOM, 2005), sempre para manutenção.
 function calc(p){
   var a = age(p.birth), h = p.h, w = p.w, fem = p.sex === 'f', ai = Math.max(0, [1.2,1.375,1.55,1.725].indexOf(+p.act)), aim = p.aim, notes = [], tdee, bmr = 0;
   if(a < 14) return {err:'A estimativa automática vale a partir dos 14 anos. Antes disso, a meta deve vir de um pediatra ou nutricionista.'};
-  if(a < 19){
+  if(a < 18){
     var m = h / 100, pa = (fem ? [1,1.16,1.31,1.56] : [1,1.13,1.26,1.42])[ai];
     tdee = fem ? 135.3 - 30.8 * a + pa * (10 * w + 934 * m) + 25 : 88.5 - 61.9 * a + pa * (26.7 * w + 903 * m) + 25;
-    if(aim !== 'manter') notes.push('Até os 18 anos o corpo ainda está em fase de crescimento, então a sugestão é a energia para manter. Para mudar o peso, converse com um nutricionista.'); aim = 'manter';
+    if(aim !== 'manter') notes.push('Antes dos 18 anos o corpo ainda está em fase de crescimento, então a sugestão é a energia para manter. Para mudar o peso, converse com um nutricionista.'); aim = 'manter';
   } else { bmr = 10 * w + 6.25 * h - 5 * a + (fem ? -161 : 5); tdee = bmr * [1.2,1.375,1.55,1.725][ai] }
   if(aim === 'perder' && w / Math.pow(h / 100, 2) < 18.5){ aim = 'manter'; notes.push('Seu peso já está abaixo da faixa de referência para a altura, então a sugestão é a energia para manter. Vale conversar com um nutricionista.') }
   var k = aim === 'perder' ? tdee * .85 : aim === 'ganhar' ? tdee * 1.1 : tdee;

@@ -35,7 +35,7 @@ function pkDraw(){
   if(q){
     var r = search(q);
     h = r.map(fRow).join('') || (PK.off ? '' : empty('Nada parecido com “' + esc(q) + '” na lista.'));
-    if(PK.off) h += '<h3 style="padding:18px 20px 4px">Open Food Facts</h3>' + (PK.off === 1 ? empty('Buscando…') : typeof PK.off === 'string' ? empty(esc(PK.off)) : PK.off.map(fRow).join('') || empty('Nenhum produto com calorias informadas.'));
+    if(PK.off) h += '<h3 style="padding:18px 20px 4px">Open Food Facts</h3>' + (PK.off === 1 ? empty('Buscando…') : typeof PK.off === 'string' ? empty(esc(PK.off)) : PK.off.map(fRow).join('') || empty('Nenhum produto encontrado. Tente com menos palavras e com os acentos.'));
     h += '<div class="chips wrap" style="margin:0;padding:16px 20px">' + (PK.off && typeof PK.off !== 'string' ? '' : '<button class="btn sm b" data-a="offSearch">' + ic('globe') + 'Buscar marcas online</button>') + mk + '</div>';
   } else {
     var l = PK.tab === 'rec' ? recents() : PK.tab === 'fav' ? DB.fav.map(food).filter(Boolean) : PK.tab === 'receitas' ? DB.recipes.map(recipeFood) : PK.tab === 'meus' ? mine().slice().reverse() : null;
@@ -120,14 +120,13 @@ function offFood(p){
   var n = p.nutriments || {}, g = function(k){ var v = n[k + '_100g']; return v == null || v === '' || !isFinite(+v) || +v < 0 ? null : +v }, k = g('energy-kcal'), nm = p.product_name_pt || p.product_name;
   if(k == null && g('energy') != null) k = g('energy') / 4.184; if(!nm || !p.code) return null;
   var na = g('sodium'), sq = +p.serving_quantity, liq = /\d\s*(ml|l|cl)\b/i.test(p.quantity || '') || /\d\s*ml\b/i.test(p.serving_size || ''), br = Array.isArray(p.brands) ? p.brands[0] : String(p.brands || '').split(',')[0];
-  return {id:'o' + String(p.code).replace(/\D/g, ''), code:String(p.code), name:String(nm).trim(), brand:String(br || '').trim(), n:{k:k == null ? null : Math.round(k * 10) / 10, p:g('proteins') || 0, c:g('carbohydrates') || 0, f:g('fat') || 0, fi:g('fiber'), su:g('sugars'), na:na == null ? null : Math.round(na * 1000)}, ps:sq > 0 && sq < 2000 ? [['1 porção', sq]] : [], src:'Open Food Facts', liq:liq};
+  return {id:'o' + String(p.code).replace(/\D/g, ''), code:String(p.code), name:String(nm).trim(), brand:String(br || '').replace(/^[a-z]{2}:(.*)$/, function(_, t){ return t.replace(/-/g, ' ').replace(/(^| )\S/g, function(c){ return c.toUpperCase() }) }).trim(), n:{k:k == null ? null : Math.round(k * 10) / 10, p:g('proteins') || 0, c:g('carbohydrates') || 0, f:g('fat') || 0, fi:g('fiber'), su:g('sugars'), na:na == null ? null : Math.round(na * 1000)}, ps:sq > 0 && sq < 2000 ? [['1 porção', sq]] : [], src:'Open Food Facts', liq:liq};
 }
 function getJ(u){ var c = new AbortController(), t = setTimeout(function(){ c.abort() }, 12000); return fetch(u, {signal:c.signal, credentials:'omit', referrerPolicy:'no-referrer'}).then(function(r){ if(!r.ok && r.status !== 404) throw Error(r.status); return r.json() }).finally(function(){ clearTimeout(t) }) }
 ACT.offSearch = function(){
-  var q = PK.q.trim(), me = PK, e = encodeURIComponent(q); if(!q) return; if(!navigator.onLine){ PK.off = 'Sem internet agora. A lista do app continua funcionando.'; return pkDraw() }
+  var q = PK.q.trim(), me = PK, e = encodeURIComponent(q.replace(/[^\p{L}\p{N}%]+/gu, ' ').replace(/\b(AND|OR|NOT)\b/g, function(w){ return w.toLowerCase() }) + ' countries:"en:brazil"'); if(!norm(q)) return; if(!navigator.onLine){ PK.off = 'Sem internet agora. A lista do app continua funcionando.'; return pkDraw() }
   PK.off = 1; pkDraw();
-  getJ('https://world.openfoodfacts.org/cgi/search.pl?search_terms=' + e + '&search_simple=1&action=process&json=1&page_size=30&tagtype_0=countries&tag_contains_0=contains&tag_0=brazil&fields=' + OF).then(function(j){ return j.products || [] })
-    .catch(function(){ return getJ('https://search.openfoodfacts.org/search?q=' + e + '&page_size=30&fields=' + OF).then(function(j){ return j.hits || [] }) })
+  getJ('https://search.openfoodfacts.org/search?q=' + e + '&page_size=40&langs=pt&fields=' + OF).then(function(j){ return j.hits || [] })
     .then(function(l){ l = l.map(offFood).filter(function(f){ return f && f.n.k != null }); l.forEach(function(f){ OFF[f.id] = f }); if(PK === me && PK.q.trim() === q){ PK.off = l; pkDraw() } })
     .catch(function(){ if(PK === me && PK.q.trim() === q){ PK.off = 'O Open Food Facts não respondeu. Tente de novo em instantes.'; pkDraw() } });
 };

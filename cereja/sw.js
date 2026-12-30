@@ -1,5 +1,5 @@
 // Service worker do Cereja: funciona sem internet. Mexe só nos caches "cereja-".
-const V = 'cereja-v1';
+const V = 'cereja-v2';
 const FILES = ['./','./app.css','./manifest.webmanifest','./js/foods.js','./js/core.js','./js/touch.js','./js/picker.js','./js/app.js','./fonts/f0.woff2','./fonts/f1.woff2','./icons/icon-192.png','./vendor/zxing-reader.js','./vendor/zxing_reader.wasm'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cereja-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())) });

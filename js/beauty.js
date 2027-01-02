@@ -1,6 +1,6 @@
 // ===== penteadeira: produtos de beleza =====
 var BCATS = [['skincare','Skincare'],['make','Maquiagem'],['perfume','Perfume'],['banho','Banho'],['cabelo','Cabelo']];
-var BST = {tenho:'Tenho', acabando:'Acabando', acabou:'Acabou', quero:'Quero ter'};
+var PST = {tenho:'Tenho', acabando:'Acabando', acabou:'Acabou', quero:'Quero ter'};
 var BAG = {sim:'Sim', talvez:'Talvez', nao:'Não'};
 var BPR = {alta:'Alta', media:'Média', baixa:'Baixa'};
 var BZ = {cat:'', st:''};
@@ -12,7 +12,7 @@ function prodCard(p){
   return '<button class="prod st-' + esc(p.st || 'tenho') + '" data-act="prodEdit" data-id="' + esc(p.id) + '">' +
     '<span class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><b class="pn">' + esc(p.name) + '</b>' + (p.prio ? '<span class="tag pr-' + p.prio + '">' + BPR[p.prio] + '</span>' : '') + '</span>' +
     (p.brand ? '<span class="small muted">' + esc(p.brand) + '</span>' : '') +
-    '<span class="row" style="gap:6px;margin-top:4px"><span class="tag stt">' + BST[p.st || 'tenho'] + '</span>' + (p.again ? '<span class="tag ag-' + p.again + '">' + (p.again === 'nao' ? 'não compraria de novo' : p.again === 'sim' ? 'compraria de novo' : 'talvez compre de novo') + '</span>' : '') + '</span>' +
+    '<span class="row" style="gap:6px;margin-top:4px"><span class="tag stt">' + PST[p.st || 'tenho'] + '</span>' + (p.again ? '<span class="tag ag-' + p.again + '">' + (p.again === 'nao' ? 'não compraria de novo' : p.again === 'sim' ? 'compraria de novo' : 'talvez compre de novo') + '</span>' : '') + '</span>' +
     (p.note ? '<span class="small muted pnote">' + esc(p.note) + '</span>' : '') + '</button>';
 }
 function renderBeleza(v){
@@ -27,8 +27,8 @@ function renderBeleza(v){
     return '<section class="pn-card"><h2 class="pn-t">' + c[1].toLowerCase() + '<button class="btn sm" data-act="prodNew" data-c="' + c[0] + '">' + ic('plus') + 'Produto</button></h2>' + (it.length ? '<div class="prods">' + it.map(prodCard).join('') + '</div>' : '<p class="empty">Nada aqui ainda.</p>') + '</section>' }).join('');
   v.innerHTML = '<div class="fin">' +
     '<div class="row" style="gap:8px"><div class="row" style="gap:6px">' + chip('cat', '', 'Tudo', BZ.cat) + BCATS.map(function(c){ return chip('cat', c[0], c[1], BZ.cat) }).join('') + '</div><span class="grow"></span><button class="btn pri" data-act="prodNew" data-c="' + (BZ.cat || 'skincare') + '">' + ic('plus') + 'Produto</button></div>' +
-    '<div class="row" style="gap:6px"><span class="small muted">mostrar:</span>' + chip('st', '', 'Todos', BZ.st) + Object.keys(BST).map(function(k){ return chip('st', k, BST[k], BZ.st) }).join('') + '</div>' +
-    (buy.length ? '<section class="pn-card hl2"><h2 class="pn-t">para comprar</h2><div class="pn-list">' + buy.map(function(p){ return '<button class="pn-ev" data-act="prodEdit" data-id="' + esc(p.id) + '"><span class="tm">' + (p.prio ? BPR[p.prio] : '—') + '</span><span class="grow">' + esc(p.name) + (p.brand ? ' <small>' + esc(p.brand) + '</small>' : '') + '</span><span class="small muted">' + BST[p.st] + ' · ' + bcatN(p.cat) + '</span></button>' }).join('') + '</div></section>' : '') +
+    '<div class="row" style="gap:6px"><span class="small muted">mostrar:</span>' + chip('st', '', 'Todos', BZ.st) + Object.keys(PST).map(function(k){ return chip('st', k, PST[k], BZ.st) }).join('') + '</div>' +
+    (buy.length ? '<section class="pn-card hl2"><h2 class="pn-t">para comprar</h2><div class="pn-list">' + buy.map(function(p){ return '<button class="pn-ev" data-act="prodEdit" data-id="' + esc(p.id) + '"><span class="tm">' + (p.prio ? BPR[p.prio] : '—') + '</span><span class="grow">' + esc(p.name) + (p.brand ? ' <small>' + esc(p.brand) + '</small>' : '') + '</span><span class="small muted">' + PST[p.st] + ' · ' + bcatN(p.cat) + '</span></button>' }).join('') + '</div></section>' : '') +
     (ps.length ? groups || '<p class="empty">Nenhum produto com esse filtro.</p>' : '<section class="pn-card"><p class="empty" style="margin:0 0 10px">Coloque aqui seus produtos de skincare, maquiagem, perfume e banho. Marque quando acabarem, se compraria de novo e a prioridade; o que precisa comprar aparece numa lista no topo.</p><button class="btn pri" data-act="prodNew" data-c="skincare">' + ic('plus') + 'Primeiro produto</button></section>') +
   '</div>';
 }
@@ -40,7 +40,7 @@ function prodModal(p){
   var md = modal('<h2>' + (isNew ? 'Novo produto' : esc(p.name)) + '</h2><form>' +
     '<div class="f2"><label class="f">Produto<input name="name" value="' + esc(p.name || '') + '" placeholder="Ex.: protetor solar" required></label><label class="f">Marca<input name="brand" value="' + esc(p.brand || '') + '"></label></div>' +
     '<label class="f">Tipo</label>' + segH('cat', cats, val.cat) +
-    '<label class="f">Situação</label>' + segH('st', BST, val.st) +
+    '<label class="f">Situação</label>' + segH('st', PST, val.st) +
     '<label class="f">Compraria de novo?</label>' + segH('again', BAG, val.again, 'Ainda não sei') +
     '<label class="f">Prioridade</label>' + segH('prio', BPR, val.prio, 'Sem') +
     '<label class="f">Observação<input name="note" value="' + esc(p.note || '') + '" placeholder="Ex.: cor 02, comprar na Sephora"></label>' +
